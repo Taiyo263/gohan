@@ -55,7 +55,7 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .bub{position:absolute;left:14px;top:14px;background:var(--y2);border-radius:16px 16px 16px 4px;padding:9px 15px;font-family:var(--hand);font-weight:600;font-size:18px;line-height:1.35;box-shadow:0 2px 8px rgba(60,45,20,.14)}
 .tag{position:absolute;left:14px;bottom:12px;background:var(--bg);border-radius:10px;padding:5px 12px;font-family:var(--hand);font-weight:600;font-size:14px}
 .cam{position:absolute;right:10px;bottom:8px;width:44px;height:44px;border-radius:50%;background:rgba(255,253,248,.92);display:flex;align-items:center;justify-content:center}
-.ch{flex:none;display:flex;flex-direction:column;gap:12px;padding:16px 0}
+.ch{flex:none;display:flex;flex-direction:column;gap:12px;padding:16px 0;margin-top:auto}
 .ch button{height:88px;border-radius:20px;padding:0 20px 0 22px;display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%}
 .ch b{display:block;font-family:var(--maru);font-weight:700;font-size:21px}
 .ch small{display:block;margin-top:5px;font-size:13px;line-height:1.5}
@@ -114,12 +114,15 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .r img{width:104px;height:80px;border-radius:12px;flex:none;background:#EFE7D8}
 .r b{display:block;font-family:var(--maru);font-weight:700;font-size:16px;line-height:1.35;line-break:strict;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .r .m{margin-top:4px;font-size:13px;color:var(--sub);display:flex;align-items:baseline;gap:7px}
-.r .m em{font-family:var(--num);font-style:normal;font-weight:800;font-size:17px;color:var(--ink)}
+.r .m em{font-family:var(--num);font-style:normal;font-weight:800;font-size:14px;color:var(--sub)}
+.r .m .tm2{font-weight:700;font-size:14px;color:var(--ink)}
+.r .rv{display:inline-block;margin-top:4px;font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.sug button small{font-size:13px;color:var(--sub);margin-left:6px}
 .r .n{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;background:linear-gradient(transparent 55%,#FFE08A 55%)}
 .r .md{display:inline-block;margin:4px 0 0 0;font-size:12px;color:#8A8A94}
 .r .us{display:block;margin-top:3px;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r>div{min-width:0;flex:1}
-.sl{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#A8551A;font-style:normal}
+.sl{margin-top:3px;font-size:12px;font-weight:700;color:#A8551A;font-style:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .buy button em,.salehint em{font-style:normal;font-size:11px;font-weight:700;background:#FFE08A;border-radius:6px;padding:1px 6px;margin-left:6px;color:#2B2B33}
 .salehint{margin:8px 0 0;font-size:12px;color:var(--sub)}
 .salehint em{margin:0 4px 0 0}
@@ -159,10 +162,10 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .sheet h4 small{font-family:var(--body);font-weight:500;font-size:12px;color:#8A8A94}
 .ing{list-style:none;margin:0;padding:0}
 .ing li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EFE8DA;font-size:15px;line-height:1.45}
-.ing li span:last-child{flex:none;color:var(--sub);text-align:right;max-width:45%}
+.ing li span:last-child{flex:none;text-align:right;max-width:45%}
 .ing li.buyit span:first-child{font-weight:700}
 .ing li i{font-style:normal;font-size:11px;font-weight:700;background:var(--y);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
-.ing.sm li{font-size:13px;padding:6px 0;color:var(--sub)}
+.ing.sm li{font-size:15px;padding:8px 0}
 .ing .grp{font-size:12px;font-weight:700;color:#8A8A94;border:0;padding:10px 0 0}
 .sheet h3{margin:0 0 4px;font-family:var(--maru);font-weight:700;font-size:18px;padding-right:48px}
 .sheet .hint{font-size:12px;color:#8A8A94;margin:0 0 10px}
@@ -189,8 +192,11 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .st p.nt{font-size:13px;color:var(--sub)}
 .st img{width:100%;max-width:260px;border-radius:12px;margin-top:6px;background:#EFE7D8}
 .st .hdg{display:block;border:0;padding:16px 0 2px;font-family:var(--maru);font-weight:700;font-size:15px}
-.bar .mk.on{background:var(--y2);color:var(--ink);flex-direction:column;gap:0;line-height:1.3}
-.bar .mk small{font-family:var(--body);font-size:11px;font-weight:500;color:var(--sub)}
+.mkw{margin-top:26px}
+.mkw .mk{flex-direction:column;gap:0;line-height:1.3;height:64px}
+.mkw .mk small{font-family:var(--body);font-size:11px;font-weight:500;color:rgba(255,253,248,.72)}
+.mkw .mk.on{background:var(--y2);color:var(--ink)}
+.mkw .mk.on small{color:var(--sub)}
 .emp.sm2{margin:18px 6px 0;font-size:14px}
 /* 写真 */
 .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
@@ -218,7 +224,7 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .s-lock p{margin:0;text-align:center;font-size:14px;color:var(--sub);line-height:1.7}
 .s-lock input{height:60px;border-radius:16px;border:2px solid var(--ink);background:#fff;text-align:center;font-family:var(--num);font-weight:800;font-size:24px;letter-spacing:.12em;outline:0;width:100%}
 .s-lock .er{color:#B4472B;font-weight:700;min-height:22px}
-.toast{position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.scr,.sheet,.dim{transition:none}.tick span{animation:none;padding-left:14px}}
 </style>
@@ -290,7 +296,8 @@ function setData(txt) {
   R.forEach(function (r) { var s = {}; r.main = []; r.g.forEach(function (g) { if (g[3] >= 0) { var n = KEYS[g[3]]; if (!s[n]) { s[n] = 1; r.main.push(n); } } }); r.u = r.main.slice(0, 4).map(function (k) { return rawOf(r, k); }).join('・') + (r.main.length > 4 ? ' ほか' : ''); r.q = hira(r.n) + ' ' + (r.y || ''); r.qf = fold(r.q); BYID[r.i] = r; });
   CFG = D.cfg || CFG; save('hc.cfg', CFG);
   SALE = {}; SALEON = false;
-  if (D.sale && D.sale.to >= ymd()) D.sale.items.forEach(function (x) { if (KINFO[x[0]]) { (SALE[x[0]] = SALE[x[0]] || []).push(x); SALEON = true; } });
+  var today = ymd();
+  if (D.sale && D.sale.to >= today) D.sale.items.forEach(function (x) { var lim = x[5]; if (lim && lim.d && lim.d.indexOf(today) < 0) return; if (lim && lim.to && lim.to < today) return; if (KINFO[x[0]]) { (SALE[x[0]] = SALE[x[0]] || []).push(x); SALEON = true; } });
   S.have = S.have.filter(function (k) { return KINFO[k]; });
 }
 
@@ -305,13 +312,13 @@ function calc() {
     r._miss = miss; r._used = r.main.length - miss.length;
     if (!miss.length) o.only.push(r); else if (r._used > 0 && miss.length === 1) o.few1.push(r); else if (r._used > 0 && miss.length === 2) o.few2.push(r);
   });
-  function by(a, b) { return (a.c || 0) - (b.c || 0) || b._used - a._used || b.m - a.m; }
+  function by(a, b) { return (a.c || 0) - (b.c || 0) || b._used - a._used || (a.t || 999) - (b.t || 999) || b.m - a.m; }
   o.only.sort(by); o.few1.sort(by); o.few2.sort(by);
   return o;
 }
 function counts() { var H = {}, o = 0, f = 0; S.have.forEach(function (k) { H[k] = 1; }); if (!S.have.length) return [0, 0]; for (var x = 0; x < R.length; x++) { var m = R[x].main, miss = 0; if (!m.length) continue; for (var i = 0; i < m.length && miss < 2; i++) if (!H[m[i]]) miss++; if (!miss) o++; else if (miss === 1 && m.length > 1) f++; } return [o, f]; }
-function rawOf(r, k) { for (var i = 0; i < r.g.length; i++) if (r.g[i][3] >= 0 && KEYS[r.g[i][3]] === k) return String(r.g[i][0]).replace(/[(（].*$/, '').trim() || k; return k; }
-function saleOf(k) { var x = SALE[k] && SALE[k][0]; return x ? x[1] + ' ' + x[2] + '円' + (x[3] ? '（' + x[3] + '）' : '') + (x[4] && x[4] !== '期間中' ? ' ' + x[4] : '') : ''; }
+function rawOf(r, k) { for (var i = 0; i < r.g.length; i++) if (r.g[i][3] >= 0 && KEYS[r.g[i][3]] === k) return String(r.g[i][0]).replace(/[(（].*$/, '').trim().replace(/^[ァ-ヶーA-Za-z®「」]+[ 　]+(?=\S)/, '') || k; return k; }
+function saleOf(k) { var x = SALE[k] && SALE[k][0]; return x ? x[2] + '円' + (x[3] ? '（' + x[3] + '）' : '') + ' ' + String(x[1]).replace(/^\S*産\S*\s+/, '').replace(/（[^）]*）/g, '') + (x[4] ? '・' + x[4] : '') : ''; }
 function onSale(r) { return r._miss && r._miss.length === 1 && SALE[r._miss[0]] ? 1 : 0; }
 function madeInfo(id) { var c = 0, last = ''; for (var i = 0; i < S.hist.length; i++) if (S.hist[i].id === id) { c++; if (S.hist[i].d > last) last = S.hist[i].d; } return c ? { n: c, last: last } : null; }
 function toggleMade(id) { var t = ymd(), i; for (i = S.hist.length - 1; i >= 0; i--) if (S.hist[i].id === id && S.hist[i].d === t) { S.hist.splice(i, 1); keep(); return false; } S.hist.push({ id: id, d: t }); keep(); return true; }
@@ -370,7 +377,7 @@ function head(t, ent) { return '<div class="top"><button class="bk" data-act="ba
 function row(r, note) {
   var mi = madeInfo(r.i);
   return '<div class="r tap" role="button" data-act="rec" data-id="' + r.i + '"><img alt="" loading="lazy" decoding="async" width="104" height="80" src="' + PHOTO + r.i + '.jpg" onerror="this.style.visibility=\'hidden\'"><div><b>' + esc(r.n) + '</b><div class="m">' +
-    (r.no != null ? '<span>No.</span><em>' + no3(r) + '</em>' : '<span>番号なし</span>') + '<span>' + esc(r.tt) + '</span></div>' + (r.u ? '<span class="us">' + esc(r.u) + '</span>' : '') + (note ? '<span class="n">' + note + '</span>' : '') + (note && r._sl ? '<span class="sl">' + esc(r._sl) + '</span>' : '') + (mi ? '<span class="md">' + md(mi.last) + ' に作った' + (mi.n > 1 ? '（' + mi.n + '回）' : '') + '</span>' : '') + '</div><button class="fv' + (S.fav.indexOf(r.i) >= 0 ? ' on' : '') + '" data-act="fav" data-id="' + r.i + '" aria-label="お気に入り">' + IC.heart + '</button></div>';
+    '<span class="tm2">' + esc(r.tt) + '</span>' + (r.no != null ? '<span>No.</span><em>' + no3(r) + '</em>' : '<span>番号なし</span>') + '</div>' + (r.u ? '<span class="us">' + esc(r.u) + '</span>' : '') + (note ? '<span class="' + (note === '予約できる' ? 'rv' : 'n') + '">' + note + '</span>' : '') + (note && r._sl ? '<span class="sl">' + esc(r._sl) + '</span>' : '') + (mi ? '<span class="md">' + md(mi.last) + ' に作った' + (mi.n > 1 ? '（' + mi.n + '回）' : '') + '</span>' : '') + '</div><button class="fv' + (S.fav.indexOf(r.i) >= 0 ? ' on' : '') + '" data-act="fav" data-id="' + r.i + '" aria-label="お気に入り">' + IC.heart + '</button></div>';
 }
 function rowsInto(box, list, noteFn) {
   var n = 0, STEP = 14; box.innerHTML = '';
@@ -400,7 +407,7 @@ V.home = {
     return '<div class="body">' + card + '<div class="ch">' +
       '<button class="a tap" data-act="mode" data-m="only"><span><b>家にあるものだけで</b><small>買い物に行かない日に</small></span>' + IC.chev + '</button>' +
       '<button class="b tap" data-act="mode" data-m="few"><span><b>少し買い足して</b><small>あと1つ買えば作れる料理も</small></span>' + IC.chev + '</button>' +
-      '<button class="c tap" data-act="name"><span><b>作りたい料理から</b><small>名前でさがす・お気に入り・まえに作った料理</small></span>' + IC.chev + '</button></div></div>' + tk;
+      '<button class="c tap" data-act="name"><span><b>作りたい料理から</b><small>名前でさがす・お気に入り・前に作った料理</small></span>' + IC.chev + '</button></div></div>' + tk;
   },
   resume: function (ent) { if (PEND) { var t = PEND; PEND = null; try { setData(t); } catch (e) {} } ent.el.innerHTML = V.home.html(ent); }
 };
@@ -409,7 +416,7 @@ V.home = {
 V.pick = {
   html: function (ent) {
     return head(ent.p.mode === 'few' ? '使いたい食材は？' : '家にあるものは？') + '<div class="body">' +
-      '<label class="find">' + IC.glass + '<input class="q" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ほかの食材をさがす"><button class="fx" data-act="fend">おわる</button></label>' +
+      '<label class="find">' + IC.glass + '<input class="q" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ほかの食材をさがす"><button class="fx" data-act="fend">とじる</button></label>' +
       '<div class="sug"></div><div class="norm"><div class="ext"></div><h2>いつもの食材 <a data-act="clear"><u>ぜんぶ外す</u></a></h2><div class="g"></div></div></div>' +
       '<div class="bar"><button class="go tap" data-act="show"></button></div>';
   },
@@ -432,10 +439,10 @@ V.pick = {
   sug: function (ent, raw) {
     var q = hira(raw), box = ent.el.querySelector('.sug'), H = {}, list, h = '';
     S.have.forEach(function (k) { H[k] = 1; });
-    if (q) { var hit = function (k, at0) { return KINFO[k].a.some(function (w) { var p = w.indexOf(q); return at0 ? p === 0 : p > 0; }); }; var l0 = KEYS.filter(function (k) { return hit(k, true); }); list = l0.concat(KEYS.filter(function (k) { return l0.indexOf(k) < 0 && hit(k, false); })).slice(0, 8); if ((D.pan || []).some(function (w) { return w === q || (q.length >= 2 && w.indexOf(q) === 0); })) h = '<p>調味料・ごはん・にんにく・しょうがなどは、いつも家にあるものとして数えています。えらばなくて大丈夫</p>'; }
+    if (q) { var why = {}, own = function (k) { return KINFO[k].a[0].indexOf(q) === 0 || KINFO[k].a[1].indexOf(q) === 0; }, ali = function (k) { for (var i = 2; i < KINFO[k].a.length; i++) if (KINFO[k].a[i].indexOf(q) === 0) { why[k] = KINFO[k].a[i]; return true; } return false; }, mid = function (k) { return KINFO[k].a[0].indexOf(q) > 0 || KINFO[k].a[1].indexOf(q) > 0; }; var l0 = KEYS.filter(own), l1 = KEYS.filter(function (k) { return l0.indexOf(k) < 0 && ali(k); }), l2 = KEYS.filter(function (k) { return l0.indexOf(k) < 0 && l1.indexOf(k) < 0 && mid(k); }); list = l0.concat(l1, l2).slice(0, 8); ent._why = why; if ((D.pan || []).some(function (w) { return w === q || (q.length >= 2 && w.indexOf(q) === 0); })) h = '<p>調味料・ごはん・にんにく・しょうがなどは、いつも家にあるものとして数えています。えらばなくて大丈夫</p>'; }
     else { var rc = S.recent.filter(function (k) { return KINFO[k] && KINFO[k].i >= 12; }); list = rc.concat(KEYS.slice(12, 30).filter(function (k) { return rc.indexOf(k) < 0; })).slice(0, 8); h = '<p>' + (rc.length ? 'さいきん えらんだもの・よく使うもの' : 'よく使うもの') + '</p>'; }
     if (!list.length && !h) h = '<p>「' + esc(raw) + '」を使う料理は 入っていないみたい</p>';
-    box.innerHTML = h + list.map(function (k) { return '<button data-act="sug" data-k="' + esc(k) + '"><span>' + esc(k) + '</span>' + (H[k] ? '<i>えらんでる</i>' : '') + '</button>'; }).join('');
+    box.innerHTML = h + list.map(function (k) { return '<button data-act="sug" data-k="' + esc(k) + '"><span>' + esc(k) + (q && ent._why && ent._why[k] ? '<small>（' + esc(ent._why[k]) + '）</small>' : '') + '</span>' + (H[k] ? '<i>選んでいます</i>' : '') + '</button>'; }).join('');
   },
   end: function (ent) { var i = ent.el.querySelector('.q'); i.value = ''; i.blur(); ent.el.classList.remove('sm'); ent.el.querySelector('.body').scrollTop = 0; }
 };
@@ -443,7 +450,7 @@ V.pick = {
 /* ---------- 結果 ---------- */
 V.results = {
   html: function (ent) {
-    return head(ent.p.tab === 'few' ? 'これは どう？' : 'これが 作れるよ') + '<div class="body"><div class="sel"><div></div><button class="tap" data-act="back">食材をかえる</button></div>' +
+    return head(ent.p.tab === 'few' ? 'これは どう？' : 'これが 作れるよ') + '<div class="body"><div class="sel"><div></div><button class="tap" data-act="back">食材を変える</button></div>' +
       '<div class="seg"><button data-act="tab" data-t="only">家にあるものだけ <i></i></button><button data-act="tab" data-t="few">あと1つ買えば <i></i></button></div>' +
       '<div class="buy"></div><div class="salehint"></div><div class="rows"></div><div class="tail"></div></div>' +
       '<div class="bar"><button class="go soft tap" data-act="ask">' + esc(CFG.papa || 'パパ') + 'に聞いてみる</button></div>';
@@ -469,13 +476,13 @@ V.results = {
       var ks = Object.keys(cnt).sort(function (a, b) { return (SALE[b] ? 1 : 0) - (SALE[a] ? 1 : 0) || cnt[b] - cnt[a]; }).slice(0, 14);
       buy.style.display = ks.length ? '' : 'none';
       buy.innerHTML = '<button class="' + (!p.buy ? 'on' : '') + '" data-act="buy" data-k="">ぜんぶ</button>' + ks.map(function (k) { return '<button class="' + (p.buy === k ? 'on' : '') + '" data-act="buy" data-k="' + esc(k) + '">' + esc(k) + 'を買う<i>' + cnt[k] + '</i>' + (SALE[k] ? '<em>安い</em>' : '') + '</button>'; }).join('');
-      el.querySelector('.salehint').innerHTML = SALEON ? '<em>安い</em> は、' + esc(D.sale.store) + 'のチラシ（' + md(D.sale.to) + ' まで）' : '';
+      el.querySelector('.salehint').innerHTML = SALEON ? '<em>安い</em> は、' + esc(D.sale.store) + 'のチラシ（' + md(D.sale.to) + ' まで・税抜）' : '';
     } else { buy.style.display = 'none'; el.querySelector('.salehint').innerHTML = ''; }
     if (!list.length) {
       rows.innerHTML = '<div class="emp">' + (p.tab === 'only' ? '家にあるものだけで作れる料理は<br>まだ ないみたい' : 'あと1つで作れる料理は<br>見つからなかった') + '</div>';
       tail.innerHTML = p.tab === 'only' && c.few1.length ? '<button class="go tap" data-act="tab" data-t="few">あと1つ買えば作れる料理 <i>' + c.few1.length + '</i></button>' : (p.tab === 'few' && !p.two && !p.buy && c.few2.length ? '<button class="go soft tap more" data-act="two">あと2つ買えば <i>' + c.few2.length + '</i> 品</button>' : '');
     } else {
-      rowsInto(rows, list, p.tab === 'few' ? function (r) { r._sl = onSale(r) ? 'いま安い：' + saleOf(r._miss[0]) : ''; return '買うもの：' + esc(r._miss.map(function (k) { return rawOf(r, k); }).join('、')); } : function (r) { r._sl = ''; return (r.f & 2) ? '予約できる' : ''; });
+      rowsInto(rows, list, p.tab === 'few' ? function (r) { r._sl = onSale(r) ? 'いま安い ' + saleOf(r._miss[0]) : ''; return '買うもの：' + esc(r._miss.map(function (k) { return rawOf(r, k); }).join('、')); } : function (r) { r._sl = ''; return (r.f & 2) ? '予約できる' : ''; });
       tail.innerHTML = p.tab === 'few' && !p.two && !p.buy && c.few2.length ? '<button class="go soft tap more" data-act="two">あと2つ買えば、さらに <i>' + c.few2.length + '</i> 品</button>' : '';
     }
     body.scrollTop = keepScroll ? sc : 0;
@@ -487,14 +494,14 @@ var PHOTO_O = 'https://healsio.s3.ap-northeast-1.amazonaws.com/recipe-photo/jp/r
 var wl = null;
 function wake(on) { try { if (on) { if (navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then(function (l) { wl = l; l.addEventListener('release', function () { wl = null; }); }).catch(function () {}); } else if (wl) { wl.release(); wl = null; } } catch (e) {} }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && topEl() && topEl().name === 'rec') wake(true); });
-function madeBtn(id) { var on = madeToday(id); return '<button class="go tap mk' + (on ? ' on' : '') + '" data-act="made" data-id="' + id + '">' + (on ? '✓ きょう作った<small>押すと取り消し</small>' : '作った！') + '</button>'; }
+function madeBtn(id) { var on = madeToday(id); return '<button class="go tap mk' + (on ? ' on' : '') + '" data-act="made" data-id="' + id + '">' + (on ? '✓ きょう作った<small>押すと取り消し</small>' : '作った！<small>「前に作った料理」に残します</small>') + '</button>'; }
 V.rec = {
   html: function (ent) {
     var r = BYID[ent.p.id]; if (!r) return head('見つかりません') + '<div class="body"><div class="emp">この料理は 見つかりませんでした</div></div>';
     var H = {}, sel = S.have.length > 0; S.have.forEach(function (k) { H[k] = 1; });
     var main = '', pan = '', lastG = null;
     r.g.forEach(function (g) {
-      var li = '<li' + (sel && g[3] >= 0 && !H[KEYS[g[3]]] ? ' class="buyit"><span><i>買う</i>' : '><span>') + esc(g[0]) + (sel && g[3] >= 0 && !H[KEYS[g[3]]] && SALE[KEYS[g[3]]] ? '<small class="sl">いま安い：' + esc(saleOf(KEYS[g[3]])) + '</small>' : '') + '</span><span>' + esc(g[1]) + '</span></li>';
+      var li = '<li' + (sel && g[3] >= 0 && !H[KEYS[g[3]]] ? ' class="buyit"><span><i>買う</i>' : '><span>') + esc(g[0]) + (sel && g[3] >= 0 && !H[KEYS[g[3]]] && SALE[KEYS[g[3]]] ? '<small class="sl">いま安い ' + esc(saleOf(KEYS[g[3]])) + '</small>' : '') + '</span><span>' + esc(g[1]) + '</span></li>';
       if (g[3] >= 0) main += li; else { if (g[2] && g[2] !== lastG) pan += '<li class="grp">' + esc(g[2]) + '</li>'; lastG = g[2]; pan += li; }
     });
     var num = r.no != null ? '<div class="num"><span>本体に入れる<br>メニュー番号</span><em>' + no3(r) + '</em></div>'
@@ -505,12 +512,12 @@ V.rec = {
       return '<li><i>' + x[0] + '</i><div>' + ls + (x[2] ? '<img alt="" loading="lazy" decoding="async" src="' + PHOTO_O + esc(x[2]) + '" onerror="this.remove()">' : '') + '</div></li>';
     }).join('');
     var nt = (r.nt || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
-    return head('これで つくろう').replace('</h1></div>', '</h1><button class="fv big' + (S.fav.indexOf(r.i) >= 0 ? ' on' : '') + '" data-act="fav" data-id="' + r.i + '" aria-label="お気に入り">' + IC.heart + '</button></div>') + '<div class="body rc"><div class="hd2"><img alt="" width="104" height="80" src="' + PHOTO + r.i + '.jpg" onerror="this.style.visibility=\'hidden\'"><div><div class="nm">' + esc(r.n) + '</div><div class="tm">' + esc(r.tt) + ((r.f & 2) ? '　・　予約できる' : '') + '</div></div></div>' + num +
-      (main ? '<h4>材料 <small>公式のまま（' + esc(r.s) + '）</small></h4><ul class="ing">' + main + '</ul>' : '') +
+    return head('つくりかた').replace('</h1></div>', '</h1><button class="fv big' + (S.fav.indexOf(r.i) >= 0 ? ' on' : '') + '" data-act="fav" data-id="' + r.i + '" aria-label="お気に入り">' + IC.heart + '</button></div>') + '<div class="body rc"><div class="hd2"><img alt="" width="104" height="80" src="' + PHOTO + r.i + '.jpg" onerror="this.style.visibility=\'hidden\'"><div><div class="nm">' + esc(r.n) + '</div><div class="tm">' + esc(r.tt) + ((r.f & 2) ? '　・　予約できる' : '') + '</div></div></div>' + num +
+      (main ? '<h4>材料 <small>' + esc(r.s) + '（公式のまま）</small></h4><ul class="ing">' + main + '</ul>' : '') +
       (pan ? '<h4>調味料など</h4><ul class="ing sm">' + pan + '</ul>' : '') + (nt ? '<div class="nts">' + nt + '</div>' : '') +
-      (st ? '<h4>作りかた <small>公式のまま</small></h4><ol class="st">' + st + '</ol>' : '') +
+      (st ? '<h4>作りかた <small>公式の文のまま</small></h4><ol class="st">' + st + '</ol>' : '') + '<div class="mkw">' + madeBtn(r.i) + '</div>' +
       '<a class="lnk" data-act="open" data-id="' + r.i + '" href="' + PAGE + r.i + '" target="_blank" rel="noopener"><u>公式のページで見る</u></a></div>' +
-      '<div class="bar">' + madeBtn(r.i) + '</div>';
+      '';
   },
   init: function (ent) { if (BYID[ent.p.id]) { var id = ent.p.id; setTimeout(function () { sawIt(id); }, 300); } wake(true); }
 };
@@ -520,7 +527,7 @@ var ASK = null;
 function askMsg() { var c = '①②③④⑤⑥', i = 0; return 'きょうのごはん、どれがいい？\n' + ASK.list.filter(function (r) { return ASK.on[r.i]; }).map(function (r) { return c[i++] + ' ' + r.n + (r._miss && r._miss.length ? '（' + r._miss.map(function (k) { return rawOf(r, k); }).join('・') + 'を買う）' : ''); }).join('\n') + '\n番号でおしえてね'; }
 function askSheet() {
   var papa = esc(CFG.papa || 'パパ');
-  return '<div class="shb"><h3>' + papa + 'に聞いてみる</h3><p class="hint">聞きたい料理に しるしをつけてね</p><div class="cand">' + ASK.list.map(function (r) { return '<button class="' + (ASK.on[r.i] ? 'on' : '') + '" data-act="askt" data-id="' + r.i + '"><span class="cb">' + IC.check + '</span><span>' + esc(r.n) + (r._miss && r._miss.length ? '<small>買うもの：' + esc(r._miss.map(function (k) { return rawOf(r, k); }).join('、')) + '</small>' : '') + '</span></button>'; }).join('') + '</div><div class="msg"></div></div>' +
+  return '<div class="shb"><h3>' + papa + 'に聞いてみる</h3><p class="hint">聞きたい料理に しるしをつけてね</p><div class="cand">' + ASK.list.map(function (r) { return '<button class="' + (ASK.on[r.i] ? 'on' : '') + '" data-act="askt" data-id="' + r.i + '"><span class="cb">' + IC.check + '</span><span>' + esc(r.n) + '<small>' + esc(r.tt) + (r._miss && r._miss.length ? '・買うもの：' + esc(r._miss.map(function (k) { return rawOf(r, k); }).join('、')) : '') + '</small>' + '</span></button>'; }).join('') + '</div><div class="msg"></div></div>' +
     '<div class="shf"><a class="go tap" data-act="line" target="_blank" rel="noopener" href="#">この文でLINEをひらく</a><button class="cp tap" data-act="copy">文をコピー</button></div>';
 }
 function askPaint() { var m = askMsg(); sheet.querySelector('.msg').textContent = m; sheet.querySelector('[data-act=line]').href = 'https://line.me/R/share?text=' + encodeURIComponent(m); }
@@ -545,7 +552,7 @@ V.name = {
       var seen = S.seen.map(function (i) { return BYID[i]; }).filter(function (r) { return r && !seenM[r.i]; });
       var favs = S.fav.map(function (i) { return BYID[i]; }).filter(Boolean);
       if (favs.length) h += '<h2>お気に入り</h2><div class="rows" data-l="fav"></div>';
-      if (made.length) h += '<h2>まえに作った料理 <small>あたらしい順</small></h2><div class="rows" data-l="made"></div>';
+      if (made.length) h += '<h2>前に作った料理 <small>新しい順</small></h2><div class="rows" data-l="made"></div>';
       if (seen.length) h += '<h2>さいきん見た料理</h2><div class="rows" data-l="seen"></div>';
       if (!made.length && !seen.length && !favs.length) h += '<h2>みんなが よく作る料理</h2><div class="rows" data-l="pop"></div>';
       box.innerHTML = h;
@@ -647,7 +654,7 @@ var ACT = {
   fav: function (t) { var id = t.getAttribute('data-id'), i = S.fav.indexOf(id); if (i >= 0) S.fav.splice(i, 1); else S.fav.unshift(id); keep(); t.classList.toggle('on', i < 0); toast(i < 0 ? 'お気に入りに入れました' : 'お気に入りから外しました'); },
   rec: function (t) { var id = t.getAttribute('data-id'); if (BYID[id]) go('rec', { id: id }); },
   open: function () {},
-  made: function (t) { var id = t.getAttribute('data-id'), on = toggleMade(id); t.outerHTML = madeBtn(id); toast(on ? '「まえに作った料理」に入れました' : '取り消しました'); },
+  made: function (t) { var id = t.getAttribute('data-id'), on = toggleMade(id); t.outerHTML = madeBtn(id); toast(on ? '「前に作った料理」に入れました' : '取り消しました'); },
   ask: function () { var ent = topEl(), l = V.results.list(ent).slice(0, 6); if (!l.length) { toast('聞ける料理が まだないみたい'); return; } ASK = { list: l, on: {} }; l.slice(0, 3).forEach(function (r) { ASK.on[r.i] = 1; }); openSheet(askSheet()); askPaint(); },
   askt: function (t) { var id = t.getAttribute('data-id'); if (ASK.on[id]) delete ASK.on[id]; else ASK.on[id] = 1; t.classList.toggle('on', !!ASK.on[id]); askPaint(); },
   line: function (t, e) { if (!Object.keys(ASK.on).length) { e.preventDefault(); toast('料理に しるしをつけてね'); } },
