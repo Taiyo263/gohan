@@ -810,7 +810,7 @@ V.home = {
       var nw = S.news && S.news.ids ? S.news.ids.map(function (i) { return BYID[i]; }).filter(Boolean) : [];
       var tx2 = '<em>' + (nw.length ? '<u>新しいメニューが ' + nw.length + 'つ</u> 入りました　' + nw.slice(0, 8).map(function (r) { return esc(r.n); }).join('　・　')
         : 'メニューは ぜんぶで <u>' + R.length + '品</u>　・　新しいメニューが入ったら、ここで おしらせします') + '</em>';
-      tk = '<button class="tick" data-act="news"><b>' + md(D.built) + ' 更新</b><div><span>' + tx2 + tx2 + '</span></div></button>';
+      if (nw.length && daysAgo(String(S.news.date).slice(0, 10)) <= 14) tk = '<button class="tick" data-act="news"><b>' + md(D.built) + ' 更新</b><div><span>' + tx2 + tx2 + '</span></div></button>';
     }
     haveRoll(); var hv = haveFresh() ? esc(S.have.slice(0, 2).join('・')) + (S.have.length > 2 ? ' ほか' : '') : '家にあるもので';
     return '<div class="body">' + card + '<div class="ent">' +
