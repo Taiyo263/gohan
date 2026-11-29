@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="きょうのごはん">
+<meta name="theme-color" content="#FFFDF8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>きょうのごはん</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Zen+Maru+Gothic:wght@700&family=Klee+One:wght@600&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFDF8;--ink:#2B2B33;--sub:#6A6A75;--y:#F2A93B;--y2:#FFE9B8;--soft:#F6F1E7;--line:#E4DCCB;
+--maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;--body:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;--hand:'Klee One','Klee','Hiragino Maru Gothic ProN',sans-serif;--num:'Nunito',ui-rounded,'Hiragino Maru Gothic ProN',sans-serif;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{position:fixed;inset:0;overflow:hidden;font-family:var(--body);font-weight:500;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;touch-action:manipulation;cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block;object-fit:cover}
+input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+#app{position:absolute;inset:0;overflow:hidden}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);padding-top:var(--st);transition:transform .2s cubic-bezier(.25,.8,.25,1);will-change:transform}
+.scr.from-r{transform:translateX(100%)}
+.scr.to-l{transform:translateX(-26%)}
+.scr.off{visibility:hidden}
+.scr.na{transition:none}
+.body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 20px calc(28px + var(--sb))}
+.tap{transition:transform .08s,filter .08s}
+.tap:active{transform:scale(.97);filter:brightness(.94)}
+/* 上の見出し */
+.top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 20px 14px 8px}
+.bk{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.bk:active{background:var(--soft)}
+.av{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #fff;outline:2px solid var(--y)}
+.top h1{margin:0 0 0 4px;font-family:var(--hand);font-weight:600;font-size:20px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+h2{margin:22px 0 12px;font-family:var(--maru);font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+h2 small{font-family:var(--body);font-weight:500;font-size:12px;color:#8A8A94}
+h2 a{margin-left:auto;font-family:var(--body);font-size:13px;font-weight:700;padding:10px 4px 10px 14px;color:var(--sub)}
+h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
+/* 最初の画面 */
+.s-home .body{display:flex;flex-direction:column;padding-top:14px;padding-bottom:0}
+.card{position:relative;flex:1 1 auto;width:100%;min-height:150px;max-height:calc((100vw - 40px) / 1.12);border-radius:22px;overflow:hidden;background:#EADFCB}
+.card img{width:100%;height:100%}
+.card .ph0{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:var(--maru);font-weight:700;font-size:15px;color:#7A6A4A}
+.bub{position:absolute;left:14px;top:14px;background:var(--y2);border-radius:16px 16px 16px 4px;padding:9px 15px;font-family:var(--hand);font-weight:600;font-size:18px;line-height:1.35;box-shadow:0 2px 8px rgba(60,45,20,.14)}
+.tag{position:absolute;left:14px;bottom:12px;background:var(--bg);border-radius:10px;padding:5px 12px;font-family:var(--hand);font-weight:600;font-size:14px}
+.cam{position:absolute;right:10px;bottom:8px;width:44px;height:44px;border-radius:50%;background:rgba(255,253,248,.92);display:flex;align-items:center;justify-content:center}
+.ch{flex:none;display:flex;flex-direction:column;gap:12px;padding:16px 0}
+.ch button{height:88px;border-radius:20px;padding:0 20px 0 22px;display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%}
+.ch b{display:block;font-family:var(--maru);font-weight:700;font-size:21px}
+.ch small{display:block;margin-top:5px;font-size:13px;line-height:1.5}
+.ch .a{background:var(--y)}.ch .b{background:var(--y2)}.ch .c{border:1.5px solid var(--line)}
+.ch .c small{color:var(--sub)}
+.tick{flex:none;margin:0 20px calc(14px + var(--sb));height:44px;border-radius:12px;background:var(--soft);overflow:hidden;display:flex;align-items:center}
+.tick b{flex:none;height:100%;display:flex;align-items:center;padding:0 12px;background:var(--ink);color:var(--bg);font-family:var(--num);font-weight:800;font-size:12px;position:relative;z-index:1}
+.tick div{flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
+.tick span{display:inline-block;white-space:nowrap;padding-left:14px;font-size:13px;animation:mq 26s linear infinite;will-change:transform}
+.tick span em{font-style:normal;padding-right:48px}
+.tick u{text-decoration:none;background:linear-gradient(transparent 55%,#FFE08A 55%);font-weight:700}
+.off .tick span{animation-play-state:paused}
+@keyframes mq{0%,12%{transform:translateX(0)}100%{transform:translateX(calc(-50% - 7px))}}
+/* 食材をえらぶ */
+.find{height:54px;border-radius:14px;border:1.5px solid #D9D1C0;display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;color:#8A8A94}
+.find input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font-size:17px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.find input::placeholder{color:#8A8A94}
+.find .fx{display:none;height:44px;padding:0 12px;font-size:14px;font-weight:700;color:var(--ink)}
+.sm .find{border:2px solid var(--ink);color:var(--ink)}
+.sm .find .fx{display:block}
+.sug{display:none;margin-top:6px}
+.sm .sug{display:block}
+.sm .norm,.sm .bar{display:none}
+.sug button{width:100%;height:56px;border-bottom:1px solid #EFE8DA;display:flex;align-items:center;justify-content:space-between;font-size:18px;padding:0 6px;text-align:left}
+.sug button:active{background:var(--soft)}
+.sug button i{font-style:normal;font-size:12px;font-weight:700;background:var(--y);border-radius:6px;padding:3px 8px}
+.sug p{margin:14px 6px 4px;font-size:12px;color:#8A8A94}
+.ext{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ext button{height:44px;border-radius:12px;background:var(--y);padding:0 8px 0 14px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
+.ext button i{font-style:normal;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:13px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g button{height:58px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:15px;gap:5px}
+.g button.on{background:var(--y);font-weight:700}
+.g button svg{display:none}.g button.on svg{display:block}
+.bar{flex:none;padding:10px 20px calc(14px + var(--sb));background:var(--bg);box-shadow:0 -10px 14px -6px var(--bg)}
+.go{width:100%;height:58px;border-radius:16px;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--maru);font-weight:700;font-size:17px}
+.go i{font-family:var(--num);font-style:normal;font-weight:800;background:var(--y);color:var(--ink);border-radius:8px;padding:0 9px;font-size:16px}
+.go.soft{background:var(--soft);color:var(--ink)}
+.go.dis{background:#DAD4C6;color:#8A8A94}
+/* 結果 */
+.sel{display:flex;align-items:center;gap:10px;min-height:44px}
+.sel div{flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel button{flex:none;height:44px;padding:0 16px;border-radius:12px;background:var(--soft);font-size:14px;font-weight:700}
+.seg{display:flex;gap:6px;margin-top:12px;background:var(--soft);border-radius:14px;padding:4px}
+.seg button{flex:1;height:46px;border-radius:11px;font-family:var(--maru);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--sub)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(60,45,20,.12)}
+.seg i{font-family:var(--num);font-style:normal;font-weight:800;font-size:13px}
+.buy{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 2px;scrollbar-width:none}
+.buy::-webkit-scrollbar{display:none}
+.buy button{flex:none;height:44px;border-radius:22px;border:1.5px solid var(--line);padding:0 14px;font-size:14px;font-weight:700;white-space:nowrap}
+.buy button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.buy button i{font-family:var(--num);font-style:normal;font-weight:800;font-size:12px;opacity:.6;margin-left:4px}
+.rows{display:flex;flex-direction:column;margin-top:8px}
+.r{display:flex;gap:14px;align-items:center;padding:9px 0;text-align:left;width:100%}
+.r img{width:104px;height:80px;border-radius:12px;flex:none;background:#EFE7D8}
+.r b{display:block;font-family:var(--maru);font-weight:700;font-size:16px;line-height:1.35;line-break:strict;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r .m{margin-top:4px;font-size:13px;color:var(--sub);display:flex;align-items:baseline;gap:7px}
+.r .m em{font-family:var(--num);font-style:normal;font-weight:800;font-size:17px;color:var(--ink)}
+.r .n{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;background:linear-gradient(transparent 55%,#FFE08A 55%)}
+.r .md{display:inline-block;margin:4px 0 0 0;font-size:12px;color:#8A8A94}
+.r .n + .md{margin-left:8px}
+.emp{margin:34px 10px;text-align:center;font-size:15px;line-height:1.9;color:var(--sub)}
+.more{margin:16px 0 4px}
+/* シート */
+.shw{position:absolute;inset:0;z-index:20}
+.dim{position:absolute;inset:0;background:rgba(43,43,51,.4);opacity:0;transition:opacity .2s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;display:flex;flex-direction:column;background:var(--bg);border-radius:24px 24px 0 0;transform:translateY(100%);transition:transform .2s cubic-bezier(.25,.8,.25,1);will-change:transform}
+.shw.on .dim{opacity:1}
+.shw.on .sheet{transform:none}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;z-index:2}
+.shb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px 6px}
+.shf{flex:none;padding:10px 20px calc(14px + var(--sb));display:flex;gap:10px}
+.shf .go{flex:1}
+.shf .mk{flex:none;width:112px;height:58px;border-radius:16px;border:1.5px solid var(--line);font-family:var(--maru);font-weight:700;font-size:15px;line-height:1.25}
+.shf .mk.on{background:var(--y2);border-color:var(--y2)}
+.shf .mk small{display:block;font-family:var(--body);font-size:10px;font-weight:500;color:var(--sub)}
+.hd2{display:flex;gap:14px;align-items:center;padding-right:48px}
+.hd2 img{width:104px;height:80px;border-radius:12px;flex:none;background:#EFE7D8}
+.hd2 .nm{font-family:var(--maru);font-weight:700;font-size:19px;line-height:1.35;line-break:strict}
+.hd2 .tm{margin-top:4px;font-size:13px;color:var(--sub)}
+.num{margin-top:14px;background:var(--y2);border-radius:16px;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;min-height:68px}
+.num span{font-size:14px;font-weight:700;line-height:1.5}
+.num em{font-family:var(--num);font-style:normal;font-weight:800;font-size:44px;letter-spacing:.06em}
+.num.how{display:block;padding:12px 16px}
+.num.how p{margin:4px 0 0;font-size:15px;font-weight:700;line-height:1.6}
+.sheet h4{margin:18px 0 6px;font-family:var(--maru);font-weight:700;font-size:15px;display:flex;align-items:baseline;gap:8px}
+.sheet h4 small{font-family:var(--body);font-weight:500;font-size:12px;color:#8A8A94}
+.ing{list-style:none;margin:0;padding:0}
+.ing li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EFE8DA;font-size:15px;line-height:1.45}
+.ing li span:last-child{flex:none;color:var(--sub);text-align:right;max-width:45%}
+.ing li.buyit span:first-child{font-weight:700}
+.ing li i{font-style:normal;font-size:11px;font-weight:700;background:var(--y);border-radius:6px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.ing.sm li{font-size:13px;padding:6px 0;color:var(--sub)}
+.ing .grp{font-size:12px;font-weight:700;color:#8A8A94;border:0;padding:10px 0 0}
+.sheet h3{margin:0 0 4px;font-family:var(--maru);font-weight:700;font-size:18px;padding-right:48px}
+.sheet .hint{font-size:12px;color:#8A8A94;margin:0 0 10px}
+.cand button{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid #EFE8DA;font-size:15px;padding:6px 2px}
+.cand button .cb{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #CFC6B2;display:flex;align-items:center;justify-content:center}
+.cand button.on .cb{background:var(--y);border-color:var(--y)}
+.cand button .cb svg{display:none}.cand button.on .cb svg{display:block}
+.cand small{display:block;font-size:12px;color:var(--sub)}
+.msg{margin-top:14px;background:var(--soft);border-radius:4px 18px 18px 18px;padding:12px 16px;font-size:14px;line-height:1.8;white-space:pre-line;-webkit-user-select:text;user-select:text}
+.shf .cp{flex:none;width:96px;height:58px;border-radius:16px;border:1.5px solid var(--line);font-family:var(--maru);font-weight:700;font-size:14px}
+/* 写真 */
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.pg div{position:relative}
+.pg img{width:100%;aspect-ratio:1;border-radius:50%;border:3px solid #fff;outline:2px solid var(--y)}
+.pg button{position:absolute;right:-4px;top:-4px;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;display:flex;align-items:center;justify-content:center}
+.lnk{display:block;margin:18px auto 0;padding:12px;font-size:13px;font-weight:700;color:var(--sub)}
+.lnk u{text-decoration:none;border-bottom:2px solid var(--y)}
+.crop{position:absolute;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:calc(var(--st) + 18px) 20px calc(16px + var(--sb))}
+.crop h3{margin:0 0 4px;font-family:var(--hand);font-weight:600;font-size:20px}
+.crop p{margin:0 0 14px;font-size:13px;color:var(--sub)}
+.cv{position:relative;border-radius:20px;overflow:hidden;touch-action:none;background:#EADFCB}
+.cv canvas{display:block}
+.cv i{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 400px rgba(255,253,248,.72);outline:2px solid var(--y);pointer-events:none}
+.cv u{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(242,169,59,.75);pointer-events:none}
+.crop input[type=range]{width:240px;margin:16px 0 10px;accent-color:#F2A93B}
+.pvw{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--sub)}
+.pvw canvas{border-radius:10px;background:#EADFCB}
+.crop .btns{margin-top:auto;display:flex;gap:10px;width:100%}
+.crop .btns .go{flex:1}
+.crop .btns .cp{flex:none;width:110px;height:58px;border-radius:16px;border:1.5px solid var(--line);font-family:var(--maru);font-weight:700;font-size:14px}
+/* 合言葉 */
+.s-lock .body{display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:30vh}
+.s-lock h1{margin:0;font-family:var(--hand);font-weight:600;font-size:24px;text-align:center}
+.s-lock p{margin:0;text-align:center;font-size:14px;color:var(--sub);line-height:1.7}
+.s-lock input{height:60px;border-radius:16px;border:2px solid var(--ink);background:#fff;text-align:center;font-family:var(--num);font-weight:800;font-size:24px;letter-spacing:.12em;outline:0;width:100%}
+.s-lock .er{color:#B4472B;font-weight:700;min-height:22px}
+.toast{position:absolute;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.scr,.sheet,.dim{transition:none}.tick span{animation:none;padding-left:14px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<input id="pick" type="file" accept="image/*" multiple hidden>
+<input id="packf" type="file" accept=".json,application/json" hidden>
+<script>
+(function () {
+'use strict';
+var app = document.getElementById('app');
+var LS = window.localStorage;
+function load(k, d) { try { var v = LS.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function save(k, v) { try { LS.setItem(k, JSON.stringify(v)); } catch (e) { toast('保存できませんでした'); } }
+var S = load('hc.s', { have: [], recent: [], hist: [], seen: [], news: null });
+var CFG = load('hc.cfg', { kid: '', papa: '' });
+function keep() { save('hc.s', S); }
+var D = null, R = [], BYID = {}, KEYS = [], KINFO = {}, PH = [];
+var PHOTO = 'https://healsio.s3.ap-northeast-1.amazonaws.com/recipe-photo/jp/recipe/photo/';
+var PAGE = 'https://cocoroplus.jp.sharp/kitchen/recipe/hotcook/KN-HW16G/';
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function hira(s) { return String(s || '').toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }).replace(/[\s　・()（）「」]/g, ''); }
+function no3(r) { return ('00' + r.no).slice(-3); }
+function ymd(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function md(s) { var p = String(s).split('-'); return Number(p[1]) + '/' + Number(p[2]); }
+function dayNum() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+var IC = {
+  back: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B2B33" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  chev: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2B33" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2B2B33" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  glass: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B2B33" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  cam: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2B2B33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>'
+};
+
+/* ---------- 端末の中の保存（大きいもの） ---------- */
+var db = null;
+function idb() { return new Promise(function (res, rej) { var q = indexedDB.open('hc', 1); q.onupgradeneeded = function () { var d = q.result; d.createObjectStore('kv'); d.createObjectStore('photos', { keyPath: 'id' }); }; q.onsuccess = function () { db = q.result; res(db); }; q.onerror = function () { rej(q.error); }; }); }
+function tx(store, mode, fn) { return new Promise(function (res, rej) { var t = db.transaction(store, mode), out = fn(t.objectStore(store)); t.oncomplete = function () { res(out && out.result); }; t.onerror = t.onabort = function () { rej(t.error); }; }); }
+function kvGet(k) { return tx('kv', 'readonly', function (s) { return s.get(k); }); }
+function kvSet(k, v) { return tx('kv', 'readwrite', function (s) { return s.put(v, k); }); }
+function phAll() { return tx('photos', 'readonly', function (s) { return s.getAll(); }); }
+function phPut(o) { return tx('photos', 'readwrite', function (s) { return s.put(o); }); }
+function phDel(id) { return tx('photos', 'readwrite', function (s) { return s.delete(id); }); }
+
+/* ---------- 合言葉でひらく ---------- */
+function deriveKey(pass, salt) {
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits'])
+    .then(function (km) { return crypto.subtle.deriveBits({ name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' }, km, 256); })
+    .then(function (b) { return new Uint8Array(b); });
+}
+function openData(buf, rawKey) {
+  var u = new Uint8Array(buf);
+  return crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt'])
+    .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(19, 31) }, k, u.slice(31)); })
+    .then(function (pt) { return new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); });
+}
+function setData(txt) {
+  D = JSON.parse(txt); R = D.r; BYID = {}; KEYS = D.keys.map(function (k) { return k[0]; }); KINFO = {};
+  D.keys.forEach(function (k, i) { KINFO[k[0]] = { y: k[1], c: k[2], i: i }; });
+  R.forEach(function (r) { var s = {}; r.main = []; r.g.forEach(function (g) { if (g[3] >= 0) { var n = KEYS[g[3]]; if (!s[n]) { s[n] = 1; r.main.push(n); } } }); r.q = hira(r.n) + ' ' + (r.y || ''); BYID[r.i] = r; });
+  CFG = D.cfg || CFG; save('hc.cfg', CFG);
+  S.have = S.have.filter(function (k) { return KINFO[k]; });
+}
+
+/* ---------- 照合 ---------- */
+function calc() {
+  var H = {}; S.have.forEach(function (k) { H[k] = 1; });
+  var o = { only: [], few1: [], few2: [] };
+  if (!S.have.length) return o;
+  R.forEach(function (r) {
+    if (!r.main.length) return;
+    var miss = []; for (var i = 0; i < r.main.length; i++) if (!H[r.main[i]]) miss.push(r.main[i]);
+    r._miss = miss; r._used = r.main.length - miss.length;
+    if (!miss.length) o.only.push(r); else if (r._used > 0 && miss.length === 1) o.few1.push(r); else if (r._used > 0 && miss.length === 2) o.few2.push(r);
+  });
+  function by(a, b) { return b._used - a._used || b.m - a.m; }
+  o.only.sort(by); o.few1.sort(by); o.few2.sort(by);
+  return o;
+}
+function madeInfo(id) { var c = 0, last = ''; for (var i = 0; i < S.hist.length; i++) if (S.hist[i].id === id) { c++; if (S.hist[i].d > last) last = S.hist[i].d; } return c ? { n: c, last: last } : null; }
+function toggleMade(id) { var t = ymd(), i; for (i = S.hist.length - 1; i >= 0; i--) if (S.hist[i].id === id && S.hist[i].d === t) { S.hist.splice(i, 1); keep(); return false; } S.hist.push({ id: id, d: t }); keep(); return true; }
+function madeToday(id) { var t = ymd(); return S.hist.some(function (h) { return h.id === id && h.d === t; }); }
+function sawIt(id) { S.seen = [id].concat(S.seen.filter(function (x) { return x !== id; })).slice(0, 30); keep(); }
+
+/* ---------- 画面の出し入れ ---------- */
+var stack = [], sheet = null, uiBack = false, V = {};
+function topEl() { return stack[stack.length - 1]; }
+function go(name, p, quiet) {
+  var el = document.createElement('section'); el.className = 'scr s-' + name;
+  var ent = { name: name, p: p || {}, el: el }; var prev = topEl();
+  el.innerHTML = V[name].html(ent); app.appendChild(el); stack.push(ent);
+  if (V[name].init) V[name].init(ent);
+  if (prev) {
+    history.pushState({ n: stack.length }, '');
+    if (quiet) { prev.el.classList.add('na', 'to-l', 'off'); prev.el.offsetWidth; prev.el.classList.remove('na'); }
+    else { el.classList.add('na', 'from-r'); el.offsetWidth; el.classList.remove('na'); el.classList.remove('from-r'); prev.el.classList.add('to-l'); setTimeout(function () { if (topEl() !== prev) prev.el.classList.add('off'); }, 230); }
+  }
+  saveRoute();
+}
+function pop(anim) {
+  var cur = stack.pop(), prev = topEl(); prev.el.classList.remove('off');
+  if (V[prev.name].resume) V[prev.name].resume(prev);
+  if (anim) { cur.el.classList.add('from-r'); prev.el.classList.remove('to-l'); setTimeout(function () { cur.el.remove(); }, 230); }
+  else { cur.el.remove(); prev.el.classList.add('na'); prev.el.classList.remove('to-l'); prev.el.offsetWidth; prev.el.classList.remove('na'); }
+  saveRoute();
+}
+function back() { uiBack = true; history.back(); }
+window.addEventListener('popstate', function () {
+  var a = uiBack; uiBack = false;
+  if (cropEl) { closeCrop(); return; }
+  if (sheet) { closeSheetDom(); return; }
+  if (stack.length > 1) pop(a);
+});
+function saveRoute() { try { sessionStorage.setItem('hc.r', JSON.stringify({ t: Date.now(), r: stack.slice(1).map(function (e) { return [e.name, e.p]; }) })); } catch (e) {} }
+function openSheet(html) {
+  var w = document.createElement('div'); w.className = 'shw';
+  w.innerHTML = '<div class="dim" data-act="close"></div><div class="sheet"><button class="x" data-act="close" aria-label="とじる">' + IC.x + '</button>' + html + '</div>';
+  app.appendChild(w); sheet = w; history.pushState({ sheet: 1 }, ''); w.offsetWidth; w.classList.add('on');
+}
+function closeSheetDom() { var w = sheet; sheet = null; w.classList.remove('on'); setTimeout(function () { w.remove(); }, 230); var t = topEl(); if (V[t.name].resume) V[t.name].resume(t); }
+var toastT = 0;
+function toast(m) { var t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; app.appendChild(t); } t.textContent = m; t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1800); }
+
+/* ---------- 部品 ---------- */
+function avatar(shift) { if (!PH.length) return ''; var p = PH[(dayNum() + (shift || 0)) % PH.length]; return '<img class="av" alt="" src="' + p.face + '">'; }
+function head(t, ent) { return '<div class="top"><button class="bk" data-act="back" aria-label="もどる">' + IC.back + '</button>' + avatar(stack.length + 1) + '<h1>' + t + '</h1></div>'; }
+function row(r, note) {
+  var mi = madeInfo(r.i);
+  return '<button class="r tap" data-act="rec" data-id="' + r.i + '"><img alt="" loading="lazy" decoding="async" width="104" height="80" src="' + PHOTO + r.i + '.jpg" onerror="this.style.visibility=\'hidden\'"><div><b>' + esc(r.n) + '</b><div class="m">' +
+    (r.no != null ? '<span>No.</span><em>' + no3(r) + '</em>' : '<span>番号なし</span>') + '<span>' + esc(r.tt) + '</span></div>' + (note ? '<span class="n">' + note + '</span>' : '') + (mi ? '<span class="md">' + md(mi.last) + ' に作った' + (mi.n > 1 ? '（' + mi.n + '回）' : '') + '</span>' : '') + '</div></button>';
+}
+function rowsInto(box, list, noteFn) {
+  var n = 0, STEP = 14; box.innerHTML = '';
+  function more() {
+    var h = ''; for (var i = n; i < Math.min(n + STEP, list.length); i++) h += row(list[i], noteFn ? noteFn(list[i]) : '');
+    n = Math.min(n + STEP, list.length); box.insertAdjacentHTML('beforeend', h);
+    if (n < list.length) { var s = document.createElement('div'); s.style.height = '1px'; box.appendChild(s); var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); s.remove(); more(); } }, { root: box.closest('.body, .shb'), rootMargin: '500px' }); io.observe(s); }
+  }
+  more();
+}
+
+/* ---------- 最初の画面 ---------- */
+V.home = {
+  html: function () {
+    var wide = PH.filter(function (p) { return p.wide; }), w = wide.length ? wide[dayNum() % wide.length] : (PH.length ? PH[dayNum() % PH.length] : null);
+    var kid = esc(CFG.kid || 'こども');
+    var card = '<div class="card">' + (w ? '<img alt="" src="' + (w.wide || w.face) + '"><span class="tag">きょうの ' + kid + '</span><button class="cam tap" data-act="photos" aria-label="写真">' + IC.cam + '</button>'
+      : '<button class="ph0" data-act="photos">' + IC.cam + '<span>' + kid + 'の写真を えらぶ</span></button>') + '<div class="bub">きょうは<br>なに つくる？</div></div>';
+    var tk = '';
+    if (D) {
+      var nw = S.news && S.news.ids ? S.news.ids.map(function (i) { return BYID[i]; }).filter(Boolean) : [];
+      var tx2 = '<em>' + (nw.length ? '<u>新しいメニューが ' + nw.length + 'つ</u> 入りました　' + nw.slice(0, 8).map(function (r) { return esc(r.n); }).join('　・　')
+        : 'メニューは ぜんぶで <u>' + R.length + '品</u>　・　新しいメニューが入ったら、ここで おしらせします') + '</em>';
+      tk = '<button class="tick" data-act="news"><b>' + md(D.built) + ' 更新</b><div><span>' + tx2 + tx2 + '</span></div></button>';
+    }
+    return '<div class="body">' + card + '<div class="ch">' +
+      '<button class="a tap" data-act="mode" data-m="only"><span><b>家にあるものだけで</b><small>買い物に行かない日に</small></span>' + IC.chev + '</button>' +
+      '<button class="b tap" data-act="mode" data-m="few"><span><b>少し買い足して</b><small>あと1つ買えば作れる料理も</small></span>' + IC.chev + '</button>' +
+      '<button class="c tap" data-act="name"><span><b>作りたい料理から</b><small>名前でさがす・まえに作った料理</small></span>' + IC.chev + '</button></div></div>' + tk;
+  },
+  resume: function (ent) { ent.el.innerHTML = V.home.html(ent); }
+};
+
+/* ---------- 食材をえらぶ ---------- */
+V.pick = {
+  html: function (ent) {
+    return head(ent.p.mode === 'few' ? '使いたい食材は？' : '家にあるものは？') + '<div class="body">' +
+      '<label class="find">' + IC.glass + '<input class="q" type="text" inputmode="text" enterkeyhint="done" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ほかの食材をさがす"><button class="fx" data-act="fend">おわる</button></label>' +
+      '<div class="sug"></div><div class="norm"><div class="ext"></div><h2>いつもの食材 <a data-act="clear"><u>ぜんぶ外す</u></a></h2><div class="g"></div></div></div>' +
+      '<div class="bar"><button class="go tap" data-act="show"></button></div>';
+  },
+  init: function (ent) { V.pick.paint(ent); },
+  resume: function (ent) { V.pick.paint(ent); },
+  paint: function (ent) {
+    var el = ent.el, H = {}; S.have.forEach(function (k) { H[k] = 1; });
+    var top12 = KEYS.slice(0, 12);
+    el.querySelector('.g').innerHTML = top12.map(function (k) { return '<button class="' + (H[k] ? 'on' : '') + '" data-act="tog" data-k="' + esc(k) + '">' + IC.check + esc(k) + '</button>'; }).join('');
+    var ext = S.have.filter(function (k) { return top12.indexOf(k) < 0; });
+    el.querySelector('.ext').innerHTML = ext.map(function (k) { return '<button data-act="tog" data-k="' + esc(k) + '">' + esc(k) + '<i>×</i></button>'; }).join('');
+    V.pick.count(ent);
+  },
+  count: function (ent) {
+    var c = calc(), b = ent.el.querySelector('.go'), few = ent.p.mode === 'few';
+    if (!S.have.length) { b.className = 'go dis'; b.innerHTML = '食材を えらんでね'; return; }
+    var n = few ? c.few1.length : c.only.length;
+    b.className = 'go tap'; b.innerHTML = (few ? 'あと1つ買えば作れる料理' : '作れる料理を見る') + ' <i>' + n + '</i>';
+  },
+  sug: function (ent, raw) {
+    var q = hira(raw), box = ent.el.querySelector('.sug'), H = {}, list, h = '';
+    S.have.forEach(function (k) { H[k] = 1; });
+    if (q) list = KEYS.filter(function (k) { return KINFO[k].y.indexOf(q) === 0 || hira(k).indexOf(q) === 0; }).concat(KEYS.filter(function (k) { return KINFO[k].y.indexOf(q) > 0 || hira(k).indexOf(q) > 0; })).slice(0, 8);
+    else { var rc = S.recent.filter(function (k) { return KINFO[k] && KINFO[k].i >= 12; }); list = rc.concat(KEYS.slice(12, 30).filter(function (k) { return rc.indexOf(k) < 0; })).slice(0, 8); h = '<p>' + (rc.length ? 'さいきん えらんだもの・よく使うもの' : 'よく使うもの') + '</p>'; }
+    if (!list.length) h = '<p>「' + esc(raw) + '」は 見つからないみたい</p>';
+    box.innerHTML = h + list.map(function (k) { return '<button data-act="sug" data-k="' + esc(k) + '"><span>' + esc(k) + '</span>' + (H[k] ? '<i>えらんでる</i>' : '') + '</button>'; }).join('');
+  },
+  end: function (ent) { var i = ent.el.querySelector('.q'); i.value = ''; i.blur(); ent.el.classList.remove('sm'); ent.el.querySelector('.body').scrollTop = 0; }
+};
+
+/* ---------- 結果 ---------- */
+V.results = {
+  html: function (ent) {
+    return head(ent.p.tab === 'few' ? 'これは どう？' : 'これが 作れるよ') + '<div class="body"><div class="sel"><div></div><button class="tap" data-act="back">食材をかえる</button></div>' +
+      '<div class="seg"><button data-act="tab" data-t="only">家にあるものだけ <i></i></button><button data-act="tab" data-t="few">あと1つ買えば <i></i></button></div>' +
+      '<div class="buy"></div><div class="rows"></div><div class="tail"></div></div>' +
+      '<div class="bar"><button class="go soft tap" data-act="ask">' + esc(CFG.papa || 'パパ') + 'に聞いてみる</button></div>';
+  },
+  init: function (ent) { V.results.paint(ent); },
+  resume: function (ent) { V.results.paint(ent, true); },
+  list: function (ent) {
+    var c = ent.c, p = ent.p, l = p.tab === 'only' ? c.only : (p.two ? c.few1.concat(c.few2) : c.few1);
+    if (p.tab === 'few' && p.buy) l = l.filter(function (r) { return r._miss.indexOf(p.buy) >= 0; });
+    return l;
+  },
+  paint: function (ent, keepScroll) {
+    var el = ent.el, p = ent.p, c = ent.c = calc(), body = el.querySelector('.body'), sc = body.scrollTop;
+    el.querySelector('.sel div').textContent = S.have.join('・');
+    var seg = el.querySelectorAll('.seg button');
+    seg[0].className = p.tab === 'only' ? 'on' : ''; seg[1].className = p.tab === 'few' ? 'on' : '';
+    seg[0].querySelector('i').textContent = c.only.length; seg[1].querySelector('i').textContent = c.few1.length;
+    el.querySelector('h1').textContent = p.tab === 'few' ? 'これは どう？' : 'これが 作れるよ';
+    var buy = el.querySelector('.buy'), rows = el.querySelector('.rows'), tail = el.querySelector('.tail'), list = V.results.list(ent);
+    if (p.tab === 'few') {
+      var cnt = {}; (p.two ? c.few1.concat(c.few2) : c.few1).forEach(function (r) { r._miss.forEach(function (k) { cnt[k] = (cnt[k] || 0) + 1; }); });
+      var ks = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; }).slice(0, 14);
+      buy.style.display = ks.length ? '' : 'none';
+      buy.innerHTML = '<button class="' + (!p.buy ? 'on' : '') + '" data-act="buy" data-k="">ぜんぶ</button>' + ks.map(function (k) { return '<button class="' + (p.buy === k ? 'on' : '') + '" data-act="buy" data-k="' + esc(k) + '">' + esc(k) + 'を買う<i>' + cnt[k] + '</i></button>'; }).join('');
+    } else buy.style.display = 'none';
+    if (!list.length) {
+      rows.innerHTML = '<div class="emp">' + (p.tab === 'only' ? '家にあるものだけで作れる料理は<br>まだ ないみたい' : 'あと1つで作れる料理は<br>見つからなかった') + '</div>';
+      tail.innerHTML = p.tab === 'only' && c.few1.length ? '<button class="go tap" data-act="tab" data-t="few">あと1つ買えば作れる料理 <i>' + c.few1.length + '</i></button>' : '';
+    } else {
+      rowsInto(rows, list, p.tab === 'few' ? function (r) { return '買うもの：' + esc(r._miss.join('、')); } : function (r) { return (r.f & 2) ? '予約できる' : ''; });
+      tail.innerHTML = p.tab === 'few' && !p.two && !p.buy && c.few2.length ? '<button class="go soft tap more" data-act="two">あと2つ買えば、さらに <i>' + c.few2.length + '</i> 品</button>' : '';
+    }
+    body.scrollTop = keepScroll ? sc : 0;
+  }
+};
+
+/* ---------- 料理のシート ---------- */
+function recSheet(r) {
+  var H = {}, sel = S.have.length > 0; S.have.forEach(function (k) { H[k] = 1; });
+  var main = '', pan = '', lastG = null;
+  r.g.forEach(function (g) {
+    var li = '<li' + (sel && g[3] >= 0 && !H[KEYS[g[3]]] ? ' class="buyit"><span><i>買う</i>' : '><span>') + esc(g[0]) + '</span><span>' + esc(g[1]) + '</span></li>';
+    if (g[3] >= 0) main += li; else { if (g[2] && g[2] !== lastG) { pan += '<li class="grp">' + esc(g[2]) + '</li>'; } lastG = g[2]; pan += li; }
+  });
+  var num = r.no != null ? '<div class="num"><span>本体に入れる<br>メニュー番号</span><em>' + no3(r) + '</em></div>'
+    : '<div class="num how"><span>番号はありません。本体でこうえらびます</span><p>' + esc(r.h || '公式のレシピを見てね') + '</p></div>';
+  var on = madeToday(r.i);
+  return '<div class="shb"><div class="hd2"><img alt="" width="104" height="80" src="' + PHOTO + r.i + '.jpg" onerror="this.style.visibility=\'hidden\'"><div><div class="nm">' + esc(r.n) + '</div><div class="tm">' + esc(r.tt) + ((r.f & 2) ? '　・　予約できる' : '') + '</div></div></div>' + num +
+    (main ? '<h4>材料 <small>公式のまま（' + esc(r.s) + '）</small></h4><ul class="ing">' + main + '</ul>' : '') +
+    (pan ? '<h4>調味料など</h4><ul class="ing sm">' + pan + '</ul>' : '') + '</div>' +
+    '<div class="shf"><a class="go tap" data-act="open" data-id="' + r.i + '" href="' + PAGE + r.i + '" target="_blank" rel="noopener">公式のレシピを見る</a>' +
+    '<button class="mk tap' + (on ? ' on' : '') + '" data-act="made" data-id="' + r.i + '">' + (on ? '✓ 作った<small>押すと取り消し</small>' : '作った！') + '</button></div>';
+}
+
+/* ---------- 聞いてみる（LINE） ---------- */
+var ASK = null;
+function askMsg() { var c = '①②③④⑤⑥', i = 0; return 'きょうのごはん、どれがいい？\n' + ASK.list.filter(function (r) { return ASK.on[r.i]; }).map(function (r) { return c[i++] + ' ' + r.n + (r._miss && r._miss.length ? '（' + r._miss.join('・') + 'を買う）' : ''); }).join('\n') + '\n番号でおしえてね'; }
+function askSheet() {
+  var papa = esc(CFG.papa || 'パパ');
+  return '<div class="shb"><h3>' + papa + 'に聞いてみる</h3><p class="hint">聞きたい料理に しるしをつけてね</p><div class="cand">' + ASK.list.map(function (r) { return '<button class="' + (ASK.on[r.i] ? 'on' : '') + '" data-act="askt" data-id="' + r.i + '"><span class="cb">' + IC.check + '</span><span>' + esc(r.n) + (r._miss && r._miss.length ? '<small>買うもの：' + esc(r._miss.join('、')) + '</small>' : '') + '</span></button>'; }).join('') + '</div><div class="msg"></div></div>' +
+    '<div class="shf"><a class="go tap" data-act="line" target="_blank" rel="noopener" href="#">この文でLINEをひらく</a><button class="cp tap" data-act="copy">文をコピー</button></div>';
+}
+function askPaint() { var m = askMsg(); sheet.querySelector('.msg').textContent = m; sheet.querySelector('[data-act=line]').href = 'https://line.me/R/share?text=' + encodeURIComponent(m); }
+
+/* ---------- 作りたい料理から ---------- */
+V.name = {
+  html: function () { return head('なにが 食べたい？') + '<div class="body"><label class="find">' + IC.glass + '<input class="q" type="text" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="料理の名前でさがす"><button class="fx" data-act="nend">けす</button></label><div class="res"></div></div>'; },
+  init: function (ent) { V.name.paint(ent); },
+  resume: function (ent) { V.name.paint(ent, true); },
+  paint: function (ent, keepScroll) {
+    var el = ent.el, box = el.querySelector('.res'), raw = el.querySelector('.q').value, q = hira(raw), body = el.querySelector('.body'), sc = body.scrollTop;
+    el.querySelector('.fx').style.display = raw ? 'block' : '';
+    if (q) {
+      var l = R.filter(function (r) { return r.q.indexOf(q) >= 0; }).sort(function (a, b) { return b.m - a.m; }).slice(0, 40);
+      box.innerHTML = l.length ? '<h2>見つかった料理 <small>' + l.length + (l.length === 40 ? '品以上' : '品') + '</small></h2><div class="rows"></div>' : '<div class="emp">「' + esc(raw) + '」は 見つからないみたい</div>';
+      if (l.length) rowsInto(box.querySelector('.rows'), l);
+    } else {
+      var seenM = {}, made = [], h = '';
+      S.hist.slice().sort(function (a, b) { return a.d < b.d ? 1 : -1; }).forEach(function (x) { if (!seenM[x.id] && BYID[x.id]) { seenM[x.id] = 1; made.push(BYID[x.id]); } });
+      var seen = S.seen.map(function (i) { return BYID[i]; }).filter(function (r) { return r && !seenM[r.i]; });
+      if (made.length) h += '<h2>まえに作った料理 <small>あたらしい順</small></h2><div class="rows" data-l="made"></div>';
+      if (seen.length) h += '<h2>さいきん見た料理</h2><div class="rows" data-l="seen"></div>';
+      if (!made.length && !seen.length) h += '<h2>みんなが よく作る料理</h2><div class="rows" data-l="pop"></div>';
+      box.innerHTML = h;
+      if (made.length) rowsInto(box.querySelector('[data-l=made]'), made);
+      if (seen.length) rowsInto(box.querySelector('[data-l=seen]'), seen);
+      if (!made.length && !seen.length) rowsInto(box.querySelector('[data-l=pop]'), R.slice().sort(function (a, b) { return b.m - a.m; }).slice(0, 20));
+    }
+    if (keepScroll) body.scrollTop = sc;
+  }
+};
+V.list = {
+  html: function (ent) { return head('新しいメニュー') + '<div class="body"><div class="rows"></div></div>'; },
+  init: function (ent) { var l = (S.news && S.news.ids || []).map(function (i) { return BYID[i]; }).filter(Boolean); var box = ent.el.querySelector('.rows'); if (l.length) rowsInto(box, l); else box.innerHTML = '<div class="emp">新しいメニューが入ったら<br>ここに ならびます</div>'; }
+};
+
+/* ---------- 写真 ---------- */
+V.photos = {
+  html: function () {
+    return head(esc(CFG.kid || 'こども') + 'の写真') + '<div class="body"><div class="pg">' + PH.map(function (p) { return '<div><img alt="" src="' + p.face + '"><button data-act="pdel" data-id="' + p.id + '" aria-label="けす">×</button></div>'; }).join('') + '</div>' +
+      (PH.length ? '' : '<div class="emp">まだ写真がありません。<br>下のボタンから えらんでね</div>') + '<button class="lnk" data-act="ppack"><u>PCで作った写真をまとめて入れる</u></button></div>' +
+      '<div class="bar"><button class="go tap" data-act="padd">写真を足す</button></div>';
+  },
+  resume: function (ent) { ent.el.innerHTML = V.photos.html(ent); }
+};
+var cropEl = null, cropQ = [];
+function nextCrop() { if (!cropQ.length) { var t = topEl(); if (V[t.name].resume) V[t.name].resume(t); return; } startCrop(cropQ.shift()); }
+function startCrop(file) {
+  var url = URL.createObjectURL(file), img = new Image();
+  img.onerror = function () { URL.revokeObjectURL(url); toast('この写真は ひらけませんでした'); nextCrop(); };
+  img.onload = function () {
+    var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), W = Math.round(img.naturalWidth * k), Hh = Math.round(img.naturalHeight * k);
+    var base = document.createElement('canvas'); base.width = W; base.height = Hh; base.getContext('2d').drawImage(img, 0, 0, W, Hh); URL.revokeObjectURL(url);
+    var VW = Math.min(window.innerWidth - 40, 330), dpr = Math.min(2, window.devicePixelRatio || 1), s0 = VW / Math.min(W, Hh), z = 1.15, cx = W / 2, cy = Hh * 0.45;
+    var w = document.createElement('div'); w.className = 'crop';
+    w.innerHTML = '<h3>顔を まるの中に</h3><p>指でうごかす・2本指やバーで大きさをかえる' + (cropQ.length ? '（あと' + cropQ.length + '枚）' : '') + '</p><div class="cv" style="width:' + VW + 'px;height:' + VW + 'px"><canvas width="' + VW * dpr + '" height="' + VW * dpr + '" style="width:' + VW + 'px;height:' + VW + 'px"></canvas><i></i><u></u></div>' +
+      '<input type="range" min="1" max="4" step="0.01" value="' + z + '"><div class="pvw"><canvas width="240" height="160" style="width:120px;height:80px"></canvas><span>大きい写真では<br>こう見えます</span></div>' +
+      '<div class="btns"><button class="cp tap" data-act="cskip">やめる</button><button class="go tap" data-act="csave">これでOK</button></div>';
+    app.appendChild(w); cropEl = w; history.pushState({ crop: 1 }, '');
+    var cv = w.querySelector('.cv canvas'), ctx = cv.getContext('2d'), pv = w.querySelector('.pvw canvas'), pctx = pv.getContext('2d'), rng = w.querySelector('input');
+    function side() { return VW / (s0 * z); }
+    function wideBox() { var s = side(), h = s * 1.3, ww = h * 1.5; if (ww > W) { ww = W; h = ww / 1.5; } if (h > Hh) { h = Hh; ww = h * 1.5; } return { ok: h >= s * 0.95, x: Math.max(0, Math.min(W - ww, cx - ww / 2)), y: Math.max(0, Math.min(Hh - h, cy - h / 2)), w: ww, h: h }; }
+    function draw() {
+      var s = side(); cx = Math.max(s / 2, Math.min(W - s / 2, cx)); cy = Math.max(s / 2, Math.min(Hh - s / 2, cy));
+      ctx.drawImage(base, cx - s / 2, cy - s / 2, s, s, 0, 0, cv.width, cv.height);
+      var b = wideBox(); pctx.clearRect(0, 0, 240, 160); if (b.ok) pctx.drawImage(base, b.x, b.y, b.w, b.h, 0, 0, 240, 160);
+      w.querySelector('.pvw span').innerHTML = b.ok ? '大きい写真では<br>こう見えます' : 'アップの写真なので<br>まるい写真だけに使います';
+    }
+    var pts = {}, lastD = 0;
+    var box = w.querySelector('.cv');
+    box.addEventListener('pointerdown', function (e) { box.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; lastD = 0; });
+    box.addEventListener('pointermove', function (e) {
+      if (!pts[e.pointerId]) return; var ids = Object.keys(pts), o = pts[e.pointerId];
+      if (ids.length === 1) { cx -= (e.clientX - o[0]) / (s0 * z); cy -= (e.clientY - o[1]) / (s0 * z); }
+      pts[e.pointerId] = [e.clientX, e.clientY];
+      if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (lastD) { z = Math.max(1, Math.min(4, z * d / lastD)); rng.value = z; } lastD = d; }
+      draw();
+    });
+    function up(e) { delete pts[e.pointerId]; lastD = 0; }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    rng.addEventListener('input', function () { z = Number(rng.value); draw(); });
+    w._save = function () {
+      var s = side(), f = document.createElement('canvas'); f.width = f.height = 480; f.getContext('2d').drawImage(base, cx - s / 2, cy - s / 2, s, s, 0, 0, 480, 480);
+      var o = { id: 'p' + Date.now() + Math.floor(Math.random() * 1000), at: Date.now(), face: f.toDataURL('image/jpeg', 0.86), wide: null }, b = wideBox();
+      if (b.ok) { var g = document.createElement('canvas'); g.width = 1050; g.height = 700; g.getContext('2d').drawImage(base, b.x, b.y, b.w, b.h, 0, 0, 1050, 700); o.wide = g.toDataURL('image/jpeg', 0.84); }
+      return phPut(o).then(function () { PH.push(o); });
+    };
+    draw();
+  };
+  img.src = url;
+}
+function closeCrop() { if (cropEl) { cropEl.remove(); cropEl = null; } nextCrop(); }
+
+/* ---------- 押したとき ---------- */
+var ACT = {
+  back: function () { back(); },
+  close: function () { history.back(); },
+  mode: function (t) { go('pick', { mode: t.getAttribute('data-m') }); },
+  name: function () { go('name'); },
+  news: function () { go('list'); },
+  photos: function () { go('photos'); },
+  tog: function (t) {
+    var k = t.getAttribute('data-k'), i = S.have.indexOf(k), ent = topEl();
+    if (i >= 0) S.have.splice(i, 1); else S.have.push(k);
+    keep();
+    if (t.parentNode.className === 'g') { t.classList.toggle('on', i < 0); V.pick.count(ent); } else V.pick.paint(ent);
+  },
+  clear: function () { if (!S.have.length) return; S.have = []; keep(); V.pick.paint(topEl()); toast('ぜんぶ外しました'); },
+  sug: function (t) { var k = t.getAttribute('data-k'), ent = topEl(); if (S.have.indexOf(k) < 0) S.have.push(k); S.recent = [k].concat(S.recent.filter(function (x) { return x !== k; })).slice(0, 12); keep(); V.pick.end(ent); V.pick.paint(ent); },
+  fend: function (t, e) { e.preventDefault(); V.pick.end(topEl()); },
+  nend: function (t, e) { e.preventDefault(); var ent = topEl(), i = ent.el.querySelector('.q'); i.value = ''; i.blur(); V.name.paint(ent); },
+  show: function () { if (!S.have.length) { toast('食材を えらんでね'); return; } var m = topEl().p.mode, c = calc(); go('results', { tab: m === 'few' ? 'few' : (c.only.length ? 'only' : 'only'), buy: null, two: false }); },
+  tab: function (t) { var ent = topEl(); ent.p.tab = t.getAttribute('data-t'); ent.p.buy = null; V.results.paint(ent); saveRoute(); },
+  buy: function (t) { var ent = topEl(); ent.p.buy = t.getAttribute('data-k') || null; V.results.paint(ent); },
+  two: function () { var ent = topEl(); ent.p.two = true; V.results.paint(ent, true); },
+  rec: function (t) { var r = BYID[t.getAttribute('data-id')]; if (r) openSheet(recSheet(r)); },
+  open: function (t) { var id = t.getAttribute('data-id'); setTimeout(function () { sawIt(id); }, 0); },
+  made: function (t) { var on = toggleMade(t.getAttribute('data-id')); t.className = 'mk tap' + (on ? ' on' : ''); t.innerHTML = on ? '✓ 作った<small>押すと取り消し</small>' : '作った！'; toast(on ? '「まえに作った料理」に入れました' : '取り消しました'); },
+  ask: function () { var ent = topEl(), l = V.results.list(ent).slice(0, 6); if (!l.length) { toast('聞ける料理が まだないみたい'); return; } ASK = { list: l, on: {} }; l.slice(0, 3).forEach(function (r) { ASK.on[r.i] = 1; }); openSheet(askSheet()); askPaint(); },
+  askt: function (t) { var id = t.getAttribute('data-id'); if (ASK.on[id]) delete ASK.on[id]; else ASK.on[id] = 1; t.classList.toggle('on', !!ASK.on[id]); askPaint(); },
+  line: function (t, e) { if (!Object.keys(ASK.on).length) { e.preventDefault(); toast('料理に しるしをつけてね'); } },
+  copy: function () { var m = askMsg(); (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(m) : Promise.reject()).then(function () { toast('コピーしました'); }, function () { toast('コピーできませんでした。文を長押ししてね'); }); },
+  padd: function () { document.getElementById('pick').click(); },
+  ppack: function () { document.getElementById('packf').click(); },
+  pdel: function (t) { var id = t.getAttribute('data-id'); if (!confirm('この写真を けしますか？')) return; phDel(id).then(function () { PH = PH.filter(function (p) { return p.id !== id; }); V.photos.resume(topEl()); }); },
+  csave: function () { var w = cropEl; if (!w || w._busy) return; w._busy = 1; w._save().then(function () { history.back(); }, function () { w._busy = 0; toast('保存できませんでした'); }); },
+  cskip: function () { history.back(); },
+  unlock: function () { unlock(); }
+};
+app.addEventListener('click', function (e) {
+  var t = e.target.closest('[data-act]');
+  if (!t) { if (e.target.classList && e.target.classList.contains('q')) { var ent = topEl(); if (ent.name === 'pick' && !ent.el.classList.contains('sm')) { ent.el.classList.add('sm'); V.pick.sug(ent, e.target.value); } } return; }
+  var f = ACT[t.getAttribute('data-act')]; if (f) f(t, e);
+});
+app.addEventListener('focusin', function (e) { if (!e.target.classList || !e.target.classList.contains('q')) return; var ent = topEl(); if (ent.name === 'pick') { ent.el.classList.add('sm'); V.pick.sug(ent, e.target.value); } });
+app.addEventListener('input', function (e) { if (!e.target.classList || !e.target.classList.contains('q')) return; var ent = topEl(); if (ent.name === 'pick') V.pick.sug(ent, e.target.value); else if (ent.name === 'name') V.name.paint(ent); });
+app.addEventListener('keydown', function (e) { if (e.key !== 'Enter' || e.isComposing) return; var ent = topEl(); if (e.target.id === 'pw') { unlock(); return; } if (!e.target.classList.contains('q')) return; if (ent.name === 'pick') { var b = ent.el.querySelector('.sug button'); if (b && e.target.value) b.click(); else V.pick.end(ent); } else e.target.blur(); });
+document.addEventListener('touchstart', function () {}, { passive: true });
+document.getElementById('pick').addEventListener('change', function () { cropQ = cropQ.concat([].slice.call(this.files || [])); this.value = ''; if (!cropEl) nextCrop(); });
+document.getElementById('packf').addEventListener('change', function () {
+  var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+  f.text().then(function (t) { var j = JSON.parse(t), l = (j.photos || []).filter(function (p) { return p && /^data:image\//.test(p.face || ''); }); if (!l.length) throw 0;
+    return l.reduce(function (pr, p, i) { return pr.then(function () { var o = { id: 'k' + Date.now() + '_' + i, at: Date.now(), face: p.face, wide: /^data:image\//.test(p.wide || '') ? p.wide : null }; return phPut(o).then(function () { PH.push(o); }); }); }, Promise.resolve()).then(function () { toast(l.length + '枚 入れました'); V.photos.resume(topEl()); });
+  }).catch(function () { toast('このファイルは 読めませんでした'); });
+});
+
+/* ---------- 合言葉の画面 ---------- */
+V.lock = { html: function () { return '<div class="body"><h1>あいことばを 入れてね</h1><p>最初の1回だけ。次からは聞きません。</p><input id="pw" inputmode="numeric" autocomplete="off" placeholder="数字12けた"><p class="er"></p><button class="go tap" data-act="unlock">ひらく</button></div>'; } };
+function unlock() {
+  var el = topEl().el, pw = el.querySelector('#pw').value.replace(/\D/g, ''), er = el.querySelector('.er'), b = el.querySelector('.go');
+  if (pw.length < 4 || b._busy) return; b._busy = 1; b.textContent = 'ひらいています…'; er.textContent = '';
+  var buf, key;
+  fetch('data.bin', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })
+    .then(function (b2) { buf = b2; return deriveKey(pw, new Uint8Array(buf).slice(3, 19)); })
+    .then(function (k) { key = k; return openData(buf, key).catch(function () { throw new Error('pass'); }); })
+    .then(function (txt) { setData(txt); return kvSet('key', key).then(function () { return kvSet('data', txt); }); })
+    .then(function () { stack.pop().el.remove(); start(); bg(); })
+    .catch(function (e) { b._busy = 0; b.textContent = 'ひらく'; er.textContent = e.message === 'pass' ? 'あいことばが ちがうみたい' : 'つながりませんでした。電波のよい所でもう一度'; });
+}
+
+/* ---------- 起動 ---------- */
+function start() {
+  var s = null; try { s = JSON.parse(sessionStorage.getItem('hc.r') || 'null'); } catch (e) {}
+  go('home');
+  if (s && s.r && Date.now() - s.t < 20 * 60000) s.r.forEach(function (x) { if (V[x[0]] && x[0] !== 'lock' && x[0] !== 'photos') go(x[0], x[1], true); });
+}
+function bg() {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  fetch('data.ver', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (v) {
+    if (!v || v.h === D.h) return;
+    return kvGet('key').then(function (key) { return fetch('data.bin', { cache: 'no-store' }).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return openData(b, key); }); }).then(function (txt) {
+      var nd = JSON.parse(txt), old = BYID, ids = nd.r.filter(function (r) { return !old[r.i]; }).map(function (r) { return r.i; });
+      if (ids.length) { S.news = { date: nd.built, ids: ids }; keep(); }
+      return kvSet('data', txt).then(function () { if (stack.length === 1 && !sheet) { setData(txt); V.home.resume(stack[0]); } });
+    });
+  }).catch(function () {});
+}
+idb().then(function () { return Promise.all([phAll(), kvGet('data')]); }).then(function (a) {
+  PH = (a[0] || []).sort(function (x, y) { return x.at - y.at || (x.id < y.id ? -1 : 1); });
+  if (a[1]) { setData(a[1]); start(); bg(); } else go('lock');
+}).catch(function () { go('lock'); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { document.documentElement.setAttribute('data-sw', 'ready'); }).catch(function (e) { document.documentElement.setAttribute('data-sw', 'error ' + e); });
+window.HC = { state: function () { return { stack: stack.map(function (e) { return e.name; }), have: S.have, n: R.length }; } };
+})();
+</script>
+</body>
+</html>
