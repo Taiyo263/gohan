@@ -16,7 +16,7 @@
 <link rel="icon" href="icon-192.png">
 <title>きょうのごはん</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Zen+Maru+Gothic:wght@700&family=Klee+One:wght@600&family=Nunito:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Zen+Maru+Gothic:wght@700&family=Klee+One:wght@600&family=Nunito:wght@800&family=Yomogi&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FFFDF8;--ink:#2B2B33;--sub:#6A6A75;--y:#F2A93B;--y2:#FFE9B8;--soft:#F6F1E7;--line:#E4DCCB;
 --maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif;--body:'Zen Kaku Gothic New','Hiragino Sans',sans-serif;--hand:'Klee One','Klee','Hiragino Maru Gothic ProN',sans-serif;--num:'Nunito',ui-rounded,'Hiragino Maru Gothic ProN',sans-serif;
@@ -327,7 +327,7 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .s-home .card{cursor:pointer}
 @media (max-height:740px){.s-home .card{aspect-ratio:16/10}}
 .s-home .card img{object-fit:cover}
-.s-home .bub{max-width:66%;font-size:15px;line-height:1.3;padding:7px 12px;left:12px;top:12px;animation:pop .3s cubic-bezier(.3,1.5,.5,1) both;transform-origin:8% 100%}
+.s-home .bub{max-width:calc(100% - 24px);font-family:'Yomogi',var(--hand);font-weight:400;font-size:15px;line-height:1.35;padding:9px 18px;left:12px;top:12px;background:#fff;color:#4A3B2C;border-radius:999px;box-shadow:0 2px 10px rgba(60,45,20,.18);animation:pop .3s cubic-bezier(.3,1.5,.5,1) both;transform-origin:8% 100%}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .ent{flex:1 1 92px;min-height:92px;max-height:136px;gap:10px}
 .ent button{flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:10px 8px 10px 12px;border-radius:22px;box-shadow:0 2px 0 rgba(120,90,30,.10)}
@@ -374,7 +374,11 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .cel{position:relative;text-align:center;padding-top:22px}
 .cel .cph{width:118px;height:118px;margin:0 auto;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--y);overflow:hidden;animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
 .cel .cph img{width:100%;height:100%;object-fit:cover}
-.cel .cb{display:inline-block;margin:10px 0 0;background:var(--y2);border-radius:14px 14px 14px 4px;padding:6px 14px;font-family:var(--hand);font-weight:600;font-size:15px}
+.cel .cb{display:inline-block;position:relative;margin:18px 0 0;background:#fff;color:#4A3B2C;border-radius:999px;padding:8px 18px;font-family:'Yomogi',var(--hand);font-weight:400;font-size:16px;box-shadow:0 2px 10px rgba(60,45,20,.18)}
+.cel .cb::before{content:'';position:absolute;left:50%;top:-11px;margin-left:-6px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(60,45,20,.16)}
+.cel .cb::after{content:'';position:absolute;left:50%;top:-19px;margin-left:2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(60,45,20,.16)}
+.s-home .bub::before{content:'';position:absolute;left:22px;bottom:-12px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(60,45,20,.16)}
+.s-home .bub::after{content:'';position:absolute;left:12px;bottom:-22px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(60,45,20,.16)}
 .cel .cg{margin:10px 0 0;font-family:var(--hand);font-weight:600;font-size:25px;line-height:1.3}
 .cel .cn{margin:4px 0 0;font-family:var(--maru);font-weight:700;font-size:15px;line-height:1.45}
 .cel .cs{margin:8px 0 0;font-size:12.5px;color:var(--sub);font-weight:700}
