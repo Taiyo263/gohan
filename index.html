@@ -650,12 +650,37 @@ function haveFresh() { return S.have.length > 0 && (S.haveD === ymd() || (S.have
 function haveRoll() { if (S.have.length && !haveFresh()) { S.prev = S.have.slice(); S.have = []; keep(); } }
 function sawIt(id) { S.seen = [id].concat(S.seen.filter(function (x) { return x !== id; })).slice(0, 30); keep(); }
 
+/* ---------- 使い方の記録（端末にためて、公開先で ひらいたときに まとめて送る） ---------- */
+var LG = (function () {
+  var K = 'hc.lg', st = null, tq = 0, busy = null;
+  try { st = JSON.parse(LS.getItem(K) || 'null'); } catch (e) {}
+  if (!st || !st.dev || !Array.isArray(st.q)) st = { dev: Math.random().toString(36).slice(2, 8), n: 0, q: [] };
+  function save() { clearTimeout(tq); try { LS.setItem(K, JSON.stringify(st)); } catch (e) { st.q = st.q.slice(-500); try { LS.setItem(K, JSON.stringify(st)); } catch (e2) {} } }
+  function cl(x) { return String(x == null ? '' : x).replace(/[\t\r\n]+/g, ' ').slice(0, 80); }
+  function add(k, d) { try { st.n = (st.n || 0) + 1; st.q.push([st.n, Math.floor(Date.now() / 1000) + '\t' + k + '\t' + cl(d)]); if (st.q.length > 4000) st.q = st.q.slice(-4000); clearTimeout(tq); tq = setTimeout(save, 500); } catch (e) {} }
+  function test() { try { return LS.getItem('hc.lgx') === '1'; } catch (e) { return false; } }
+  function on() { return !!(typeof D !== 'undefined' && D && D.lg && D.lg.u && D.lg.e) && (/(^|\.)github\.io$/.test(location.hostname) || test()); }
+  function os() { var u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'iOS' : /Android/.test(u) ? 'Android' : 'other'; }
+  function mode() { try { return navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 'app' : 'tab'; } catch (e) { return 'tab'; } }
+  function flush(ka) {
+    save(); if (busy || !on() || !st.q.length) return busy || Promise.resolve();
+    var part = st.q.slice(0, ka ? 120 : 300), top = part[part.length - 1][0], b = new URLSearchParams();
+    b.append(D.lg.e, 'v1 dev=' + st.dev + ' os=' + os() + ' app=' + mode() + ' ver=' + (D.built || '') + ' w=' + (window.innerWidth || 0) + (test() ? ' test=1' : '') + '\n' + part.map(function (x) { return x[1]; }).join('\n'));
+    busy = fetch(D.lg.u, { method: 'POST', mode: 'no-cors', body: b, keepalive: !!ka }).then(function () { st.q = st.q.filter(function (x) { return x[0] > top; }); save(); busy = null; if (!ka && st.q.length >= 50) return flush(); }, function () { busy = null; });
+    return busy;
+  }
+  return { add: add, flush: flush, mode: mode, st: function () { return st; } };
+})();
+window.addEventListener('error', function (e) { LG.add('e', (e && e.message ? e.message : 'error') + (e && e.lineno ? ' @' + e.lineno : '')); });
+window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; LG.add('e', 'promise ' + (r && r.message ? r.message : String(r))); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { LG.add('h', topEl() ? topEl().name : ''); LG.flush(true); } else LG.add('s', topEl() ? topEl().name : ''); });
+function lgP(name, p) { p = p || {}; return name + (p.id ? ':' + p.id : p.title ? ':' + p.title : p.tab ? ':' + p.tab : p.cn ? ':' + p.cn : ''); }
 /* ---------- 画面の出し入れ ---------- */
 var stack = [], sheet = null, uiBack = false, V = {}, PEND = null, HT = 'home';
 function topEl() { return stack[stack.length - 1]; }
 function go(name, p, quiet) {
   var el = document.createElement('section'); el.className = 'scr s-' + name;
-  var ent = { name: name, p: p || {}, el: el }; var prev = topEl();
+  var ent = { name: name, p: p || {}, el: el }; var prev = topEl(); LG.add('g', lgP(name, p) + (quiet ? ' (もどし)' : ''));
   el.innerHTML = V[name].html(ent); app.appendChild(el); stack.push(ent);
   if (V[name].init) V[name].init(ent);
   mark(!prev);
@@ -666,7 +691,7 @@ function go(name, p, quiet) {
   saveRoute();
 }
 function pop(anim) {
-  var cur = stack.pop(), prev = topEl(); prev.el.classList.remove('off'); if (cur.name === 'rec') wake(false);
+  var cur = stack.pop(), prev = topEl(); LG.add('b', cur.name + '>' + prev.name); prev.el.classList.remove('off'); if (cur.name === 'rec') wake(false);
   if (cur.name === 'results' && prev.name === 'pick') prev._lf = { fm: cur.p.fm && !cur.p.fa ? 1 : 0, fq: cur.p.fq, fr: cur.p.fr, t: Date.now() };   // 食材を変えても しぼりこみは そのまま
   if (V[prev.name].resume) V[prev.name].resume(prev);
   if (anim) { cur.el.classList.add('from-r'); prev.el.classList.remove('to-l'); setTimeout(function () { cur.el.remove(); }, 230); }
@@ -1053,7 +1078,7 @@ function nvSw(ent, to, dir) {   // dir：-1＝左へ送る、1＝右へ送る
   var g = ent.el.querySelector('.nvg'), tk = ent._nvk = (ent._nvk || 0) + 1; if (!g) return; g.style.transition = 'transform .12s ease-in, opacity .12s'; g.style.transform = 'translateX(' + (dir * 60) + '%)'; g.style.opacity = '0';
   setTimeout(function () {
     if (ent._nvk !== tk) return;   // そのあいだに 丸ボタンが押された
-    ent.p.tg = to; V.name.paint(ent, true); saveRoute();
+    ent.p.tg = to; V.name.paint(ent, true); saveRoute(); LG.add('w', 'name:' + to);
     var g2 = ent.el.querySelector('.nvg'); if (!g2) return; g2.style.transition = 'none'; g2.style.transform = 'translateX(' + (-dir * 36) + 'px)'; g2.style.opacity = '0'; g2.offsetWidth;
     g2.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s'; g2.style.transform = ''; g2.style.opacity = '';
   }, 120);
@@ -1311,7 +1336,7 @@ app.addEventListener('click', function (e) {
   var t = e.target.closest('[data-act]');
   if (!t) { if (e.target.classList && e.target.classList.contains('q')) { var ent = topEl(); if (ent.name === 'pick' && !ent.el.classList.contains('sm')) { ent.el.classList.add('sm'); V.pick.sug(ent, e.target.value); } } return; }
   var sc0 = t.closest('.scr'); if (sc0 && topEl() && sc0 !== topEl().el) { e.preventDefault(); return; }   // 下にかくれた画面のボタンは きかない
-  var f = ACT[t.getAttribute('data-act')]; if (f) f(t, e);
+  var ac = t.getAttribute('data-act'), f = ACT[ac]; LG.add('a', ac + (t.getAttribute('data-id') ? ':' + t.getAttribute('data-id') : t.getAttribute('data-t') ? ':' + t.getAttribute('data-t') : t.getAttribute('data-g') ? ':' + t.getAttribute('data-g') : t.getAttribute('data-k') ? ':' + t.getAttribute('data-k') : '') + '@' + (topEl() ? topEl().name : '') + (sheet ? '+sheet' : '')); if (f) f(t, e);
 });
 /* ---------- 一覧：よこスワイプで「家にあるものだけ／買い足せば」を切りかえる ---------- */
 function swTab(ent, to, dir) {   // dir：-1＝左へ送る、1＝右へ送る
@@ -1319,7 +1344,7 @@ function swTab(ent, to, dir) {   // dir：-1＝左へ送る、1＝右へ送る
   if (!S.tip) S.tip = {}; S.tip.sw = 9; keep();
   setTimeout(function () {
     if (ent._swk !== tk) { rows.style.transition = ''; rows.style.transform = ''; rows.style.opacity = ''; return; }   // そのあいだに タブのボタンが押された
-    ent.p.tab = to; ent.p.buy = null; if (ent.p.fa) { ent.p.fm = 0; ent.p.fa = 0; } V.results.paint(ent); saveRoute();
+    ent.p.tab = to; ent.p.buy = null; if (ent.p.fa) { ent.p.fm = 0; ent.p.fa = 0; } V.results.paint(ent); saveRoute(); LG.add('w', 'results:' + to);
     var r2 = ent.el.querySelector('.rows'); r2.style.transition = 'none'; r2.style.transform = 'translateX(' + (-dir * 36) + 'px)'; r2.style.opacity = '0'; r2.offsetWidth;
     r2.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s'; r2.style.transform = ''; r2.style.opacity = '';
   }, 120);
@@ -1388,7 +1413,7 @@ function voFlush() {
     .then(function () { VOP = null; return { sent: sent, left: 0 }; }, function () { VOP = null; return { sent: sent, left: voList().filter(function (m) { return !m.s; }).length }; });
   return VOP;
 }
-window.addEventListener('online', function () { if (voOn()) voFlush().then(function () { if (sheet && VO) voPaint(); }); });
+window.addEventListener('online', function () { LG.flush(); if (voOn()) voFlush().then(function () { if (sheet && VO) voPaint(); }); });
 function voSheet() {
   var papa = esc(CFG.papa || 'パパ');
   return '<div class="shb vo1"><h3>' + papa + 'に つたえる</h3><p class="hint">使いにくいところ・ほしい機能・うれしかったこと、なんでも。思いついたときに ひとことで OK</p>' +
@@ -1406,6 +1431,8 @@ function voPaint() {
 function voKeep(sent) { var ta = sheet.querySelector('.vt'), cur = ta.value.trim(); if (!cur) return false; voList().push({ d: ymd(), k: VO.k || '', x: cur, w: VO.w, s: sent ? 1 : 0 }); if (S.fb.length > 60) S.fb = S.fb.slice(-60); keep(); ta.value = ''; VO.k = ''; return true; }
 app.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('vt')) voPaint(); });
 app.addEventListener('focusin', function (e) { if (!e.target.classList || !e.target.classList.contains('q')) return; var ent = topEl(); if (ent.name === 'pick') { ent.el.classList.add('sm'); V.pick.sug(ent, e.target.value); } });
+var lgQT = 0;
+app.addEventListener('input', function (e) { if (!e.target || !e.target.classList || !e.target.classList.contains('q')) return; var tg = e.target; clearTimeout(lgQT); lgQT = setTimeout(function () { var en = topEl(); if (!en || !tg.value.trim()) return; var c = en.name === 'name' ? en.el.querySelectorAll('.res [data-act=rec]').length : en.el.querySelectorAll('.sug button').length; LG.add('q', en.name + '|' + tg.value.trim() + '|' + c); }, 1500); });
 app.addEventListener('input', function (e) { if (!e.target.classList || !e.target.classList.contains('q')) return; var ent = topEl(); if (ent.name === 'pick') V.pick.sug(ent, e.target.value); else if (ent.name === 'name') V.name.paint(ent); });
 app.addEventListener('keydown', function (e) { if (e.key !== 'Enter' || e.isComposing) return; var ent = topEl(); if (e.target.id === 'pw') { unlock(); return; } if (!e.target.classList.contains('q')) return; if (ent.name === 'pick') { var b = ent.el.querySelector('.sug button'); if (b && e.target.value) b.click(); else V.pick.end(ent); } else e.target.blur(); });
 document.addEventListener('touchstart', function () {}, { passive: true });
@@ -1453,6 +1480,7 @@ function start() {
 }
 function bg() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  LG.add('o', LG.mode()); setTimeout(function () { LG.flush(); }, 6000);
   if (voOn()) setTimeout(function () { voFlush().then(function () { if (sheet && VO) voPaint(); }); }, 5000);   // 前に送れなかった「つたえる」を送り直す
   fetch('data.ver', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); }).then(function (v) {
     if (!v) return;
@@ -1470,7 +1498,7 @@ idb().then(function () { return Promise.all([phAll().catch(function () { return 
   if (a[1]) { setData(a[1]); start(); bg(); } else go('lock');
 }).catch(function () { go('lock'); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { document.documentElement.setAttribute('data-sw', 'ready'); }).catch(function (e) { document.documentElement.setAttribute('data-sw', 'error ' + e); });
-window.HC = { state: function () { return { stack: stack.map(function (e) { return e.name; }), have: S.have, n: R.length, tab: HT, ask: (S.ask || []).length, sday: SDAY }; }, resale: function () { buildSale(true); paintHome(); } };
+window.HC = { LG: LG, state: function () { return { stack: stack.map(function (e) { return e.name; }), have: S.have, n: R.length, tab: HT, ask: (S.ask || []).length, sday: SDAY }; }, resale: function () { buildSale(true); paintHome(); } };
 })();
 </script>
 </body>
