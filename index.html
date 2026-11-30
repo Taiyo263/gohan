@@ -234,6 +234,7 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .s-lock .er{color:#B4472B;font-weight:700;min-height:22px}
 .s-lock .ins{margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:13px;line-height:1.7;color:var(--ink)}
 .s-lock .ins b{display:block}
+.s-lock .body.wi{justify-content:flex-start;padding-top:7vh;padding-bottom:24px}
 .s-lock .ins ol{margin:4px 0 6px;padding-left:1.4em}
 .s-lock .ins small{display:block;color:var(--sub);font-size:12px}
 .toast{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
@@ -480,6 +481,7 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .nvt button{flex:1 1 auto;height:40px;border-radius:20px;border:1.5px solid var(--line);background:#fff;padding:0 6px;font-family:var(--maru);font-weight:700;font-size:13px;white-space:nowrap}
 .nvt button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .nvg{will-change:transform}
+.s-name .body{overflow-x:hidden;touch-action:pan-y}
 .st .hdg.pm{padding:14px 0 0;font-family:var(--body);font-weight:500}
 .st .hdg.pm summary{font-size:12.5px;color:var(--sub);text-decoration:underline;min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none}
 .st .hdg.pm summary::-webkit-details-marker{display:none}
@@ -580,7 +582,7 @@ var HSUB = { '白身魚': ['たら', 'たい', 'かれい', '金目鯛'] };
 var WRE = /(一晩|ひと晩|半日|約?\s*(?:\d+(?:\.\d+)?\s*(?:時間|分)?\s*[〜~～-]\s*)?\d+(?:\.\d+)?\s*(?:時間|分)(?:\s*(?:以上|ほど|程度|くらい))?)([^。\n]{0,16}?)(漬け込|漬けこ|つけ込|つけこ|漬け|浸け|浸し|浸す|ひたし|ひたす|つけて|つけた|つけお|ねかせ|寝かせ|休ませ|冷蔵[庫室]|冷やし|もどす|もどし|戻す|戻し|さらす|さらし|塩抜き|砂抜き|発酵)/g;
 function wmin(t) { if (/一晩|ひと晩/.test(t)) return 480; if (/半日/.test(t)) return 360; var a = t.match(/(\d+(?:\.\d+)?)\s*(時間|分)/g), m = a ? /(\d+(?:\.\d+)?)\s*(時間|分)/.exec(a[a.length - 1]) : null; return m ? (+m[1]) * (m[2] === '時間' ? 60 : 1) : 0; }
 // 手順（番号のある文）だけを見る。時間と言葉のあいだに 加熱の言葉があれば、それは加熱の時間なので拾わない（「煮汁」は別）
-function waitOf(r) { var tx = (r.st || []).filter(function (x) { return x[0] > 0; }).map(function (x) { return x[1]; }).join('\n'), m, bm = 0, bt = ''; WRE.lastIndex = 0; while ((m = WRE.exec(tx))) { if (/煮(?!汁)|加熱|ゆで|茹|蒸|焼|炒|炊|沸|レンジ|前に|取り出/.test(m[2])) continue; var mm = wmin(m[1]); if (mm > bm) { bm = mm; bt = m[1]; } } return bm >= 10 ? bt.replace(/\s+/g, '').replace(/ほど|程度|くらい/g, '').replace(/[~～-]/g, '〜') : ''; }
+function waitOf(r) { var tx = (r.st || []).filter(function (x) { return x[0] > 0; }).map(function (x) { return x[1]; }).join('\n'), m, bm = 0, bt = ''; WRE.lastIndex = 0; while ((m = WRE.exec(tx))) { if (/煮(?!汁)|加熱|ゆで|茹|蒸|焼|炒|炊|沸|レンジ|前に|取り出/.test(m[2])) { WRE.lastIndex = m.index + m[1].length; continue; } var mm = wmin(m[1]); if (mm > bm) { bm = mm; bt = m[1]; } } return bm >= 10 ? bt.replace(/\s+/g, '').replace(/ほど|程度|くらい/g, '').replace(/[~～-]/g, '〜') : ''; }
 function haveSet() { var H = {}; S.have.forEach(function (k) { H[k] = 1; }); Object.keys(HSUB).forEach(function (k) { if (!H[k] && HSUB[k].some(function (x) { return H[x]; })) H[k] = 1; }); return H; }
 function calc() {
   var H = haveSet();
@@ -603,7 +605,7 @@ var PT = [['sp', /スペアリブ/], ['ba', /バラ|ばら/], ['mo', /もも|モ
 function partsOf(s) { var o = {}, n = 0; PT.forEach(function (p) { if (p[1].test(s)) { o[p[0]] = 1; n++; } }); o._n = n; return o; }
 function formOf(s) { return /かたまり|ブロック|塊|角切|カレー用|シチュー用/.test(s) ? 'k' : /薄切|うす切|しゃぶ|こま|小間|切り?落と?し/.test(s) ? 'u' : /厚切|ステーキ|カツ用|とんかつ/.test(s) ? 'a' : ''; }
 function rawFull(r, k) { for (var i = 0; i < r.g.length; i++) if (r.g[i][3] >= 0 && KEYS[r.g[i][3]] === k) return String(r.g[i][0]); return k; }
-function mkind(s) { s = String(s).replace(/[（(].*$/, ''); return /合[いび]?[びひ挽]|あいびき|牛[・･]?豚|豚[・･]?牛/.test(s) ? 'a' : /鶏|とり|チキン/.test(s) ? 't' : /豚|ポーク/.test(s) ? 'b' : /牛|ビーフ/.test(s) ? 'g' : ''; }
+function mkind(s) { s = String(s).replace(/[（(][^）)]*(?:でも可|でもよい|でも良い|または|代用|お好み)[^）)]*[）)]?/g, ''); return /合[いび]?[びひ挽]|あいびき|牛[・･]?豚|豚[・･]?牛/.test(s) ? 'a' : /鶏|とり|チキン/.test(s) ? 't' : /豚|ポーク/.test(s) ? 'b' : /牛|ビーフ/.test(s) ? 'g' : ''; }
 function saleFit(k, raw) { if (SALEP[k]) { raw = String(raw) + ' ' + k; k = SALEP[k]; } var L = SALE[k], best = null; if (!L) return null; if (LOOSEK[k]) { var w = String(raw).replace(/[(（].*$/, '').trim(); L.forEach(function (x) { if (w && String(x[1]).indexOf(w) >= 0 && (!best || +x[2] < +best[2])) best = x; }); return best; } if (!MEATK[k]) { var mk = k === 'ひき肉' ? mkind(raw) : ''; L.forEach(function (x) { var xk = mk ? mkind(x[1]) : ''; if (mk && xk && xk !== mk) return; if (!best || +x[2] < +best[2]) best = x; }); return best; }
   var P = partsOf(raw), F = formOf(raw);
   L.forEach(function (x) { var nm = String(x[1]).replace(/[（(][^）)]*[）)]?/g, ''), Q = partsOf(nm), G = formOf(nm), ok = false; if (F && G && F !== G) return; if (/骨[付つ]/.test(String(x[1])) !== /骨[付つ]/.test(raw)) return; if (P._n) { for (var t in P) if (t !== '_n' && Q[t]) ok = true; } else ok = !(Q.sp || Q.ts || Q.tm || Q.tn || Q.mi || Q.sa || Q.ta || Q.sn || Q.lv); if (ok && (!best || +x[2] < +best[2])) best = x; });
@@ -636,7 +638,7 @@ function dayRow(id, d) { if (!d) return ''; var a = daysAgo(d); if (a < 0 || a >
 function madeToday(id) { var t = ymd(); return S.hist.some(function (h) { return h.id === id && h.d === t; }); }
 // 「あるか確認」の材料のうち、えらんだ食材で足りているもの（「キャベツ、白菜など」「好みのきのこ」）
 function xNm(g0) { return String(g0).replace(/[(（].*$/, '').replace(/^[ァ-ヶーA-Za-z®「」･]+[ 　]+(?=\S)/, '').replace(/[™®※*]/g, '').trim(); }
-function xHave(nm, H) { var ts = String(nm).split(/[、・,，\/／\s　:：]+/).map(function (t) { return t.replace(/^(お好みの|好みの)/, '').replace(/(など|等)$/, ''); }); for (var k in H) { if (ts.indexOf(k) >= 0) return true; if (KINFO[k] && KINFO[k].c === 'きのこ' && (ts.indexOf('きのこ') >= 0 || ts.indexOf('きのこ類') >= 0)) return true; } return false; }
+function xHave(nm, H) { if (H[String(nm).trim()]) return true; var ts = String(nm).split(/[、・,，\/／\s　:：]+/).map(function (t) { return t.replace(/^(お好みの|好みの)/, '').replace(/(など|等)$/, ''); }); for (var k in H) { if (ts.indexOf(k) >= 0) return true; if (KINFO[k] && KINFO[k].c === 'きのこ' && (ts.indexOf('きのこ') >= 0 || ts.indexOf('きのこ類') >= 0)) return true; } return false; }
 function xTxt(r) { if (!r.xs || !r.xs.length) return ''; var xs = r.xs; if (haveFresh()) { var H = haveSet(); xs = xs.filter(function (n) { return !xHave(n, H); }); } return xs.length ? xs.slice(0, 3).join('・') + (xs.length > 3 ? ' など' : '') : ''; }
 function haveTouch() { S.haveD = ymd(); S.haveT = Date.now(); }
 function haveFresh() { return S.have.length > 0 && (S.haveD === ymd() || (S.haveT > 0 && Math.abs(Date.now() - S.haveT) < 3 * 3600000)); }
@@ -1074,7 +1076,7 @@ V.name = {
       if (!kk && !l.length) kk = keyOf(vs, 0);
       var ex = R.filter(function (r) { var nm = r.q.split(' ')[0]; return vs.indexOf(nm) >= 0; }), inE = {}; ex.forEach(function (r) { inE[r.i] = 1; });
       if (kk) { var kl = R.filter(function (r) { return r.main.indexOf(kk) >= 0; }).sort(function (p, n) { return (p.c || 0) - (n.c || 0) || n.m - p.m; }), inK = {}; kl.forEach(function (r) { inK[r.i] = 1; }); var kn = function (t) { return String(t).replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }, cands = [kk, raw.replace(/[\s　]/g, '')].concat(KINFO[kk] ? KINFO[kk].a : []).filter(Boolean).map(kn);
-        var cln = function (r) { var N = kn(r.n); return cands.some(function (a) { for (var ix = N.indexOf(a); ix >= 0; ix = N.indexOf(a, ix + 1)) { if (ix === 0 || !(/[ぁ-ん]/.test(r.n.charAt(ix)) && /[ぁ-ん]/.test(r.n.charAt(ix - 1)))) return true; } return false; }); };   // ほかの言葉の中の同じ音（どんぶり・たっぷり）は出さない
+        var cln = function (r) { var N = kn(r.n); return cands.some(function (a) { for (var ix = N.indexOf(a); ix >= 0; ix = N.indexOf(a, ix + 1)) { var c0 = r.n.charAt(ix), c1 = r.n.charAt(ix - 1); if (ix === 0 || !((/[ぁ-ん]/.test(c0) && /[ぁ-ん]/.test(c1)) || (/[ァ-ヶー]/.test(c0) && /[ァ-ヶー]/.test(c1)))) return true; } return false; }); };   // ほかの言葉の中の同じ音（どんぶり・たっぷり）は出さない
         l = ex.concat(kl.filter(function (r) { return !inE[r.i]; }), l.filter(function (r) { return !inK[r.i] && !inE[r.i] && cln(r); })).slice(0, 40); } else if (ex.length) l = ex.concat(l.filter(function (r) { return !inE[r.i]; })).slice(0, 40);
       var qn = vs[vs.length - 1]; if (!l.length) for (var n2 = qn.length - 1; n2 >= 3 && !l.length; n2--) { var pre = qn.slice(0, n2); l = R.filter(function (r) { return r.q.indexOf(pre) === 0 || r.q.indexOf(' ' + pre) >= 0; }).sort(function (p, n) { return n.m - p.m; }); if (l.length) { var inN = {}; l.forEach(function (r) { inN[r.i] = 1; }); l = l.concat(find(pre).filter(function (r) { return !inN[r.i]; })).slice(0, 40); near = pre; } }
       var alt = '', NP = NOPAN.test(vs.join(' ')), nK = 0;
@@ -1264,8 +1266,8 @@ var ACT = {
   nend: function (t, e) { e.preventDefault(); var ent = topEl(), i = ent.el.querySelector('.q'); i.value = ''; i.blur(); V.name.paint(ent); },
   pickr: function () { go('pick', { from: 'rec' }); },
   show: function () { if (!S.have.length) { toast('食材を えらんでね'); return; } haveTouch(); keep(); if (topEl().p.from === 'rec') { back(); return; } var cn = counts(), lf = topEl()._lf && Math.abs(Date.now() - topEl()._lf.t) < 3600000 ? topEl()._lf : {}; go('results', { tab: cn[0] || (cn[2] && !cn[1]) ? 'only' : 'few', buy: null, fm: lf.fm ? 1 : 0, fq: lf.fq ? 1 : 0, fr: lf.fr ? 1 : 0 }); },
-  tab: function (t) { var ent = topEl(); ent.p.tab = t.getAttribute('data-t'); ent.p.buy = null; if (ent.p.fa) { ent.p.fm = 0; ent.p.fa = 0; } V.results.paint(ent); saveRoute(); },
-  tabm: function () { var ent = topEl(); ent.p.tab = 'few'; ent.p.buy = null; ent.p.fm = 1; ent.p.fa = 1; V.results.paint(ent); saveRoute(); },
+  tab: function (t) { var ent = topEl(); ent._swk = (ent._swk || 0) + 1; var rw0 = ent.el.querySelector('.rows'); if (rw0) { rw0.style.transition = ''; rw0.style.transform = ''; rw0.style.opacity = ''; } ent.p.tab = t.getAttribute('data-t'); ent.p.buy = null; if (ent.p.fa) { ent.p.fm = 0; ent.p.fa = 0; } V.results.paint(ent); saveRoute(); },
+  tabm: function () { var ent = topEl(); ent._swk = (ent._swk || 0) + 1; var rw0 = ent.el.querySelector('.rows'); if (rw0) { rw0.style.transition = ''; rw0.style.transform = ''; rw0.style.opacity = ''; } ent.p.tab = 'few'; ent.p.buy = null; ent.p.fm = 1; ent.p.fa = 1; V.results.paint(ent); saveRoute(); },
   buy: function (t) { var ent = topEl(); ent.p.buy = t.getAttribute('data-k') || null; if (!ent.p.buy) { ent.p.fm = 0; ent.p.fq = 0; ent.p.fr = 0; ent.p.fa = 0; } V.results.paint(ent); var on = ent.el.querySelector('.buy .on'), bx = on && on.parentNode; if (bx) bx.scrollLeft = Math.max(0, on.offsetLeft - bx.offsetLeft - (bx.clientWidth - on.offsetWidth) / 2); saveRoute(); },
   jump: function (t) { var box = t.closest('.rows'); if (box._all) box._all(); var d = box.querySelector('[data-g2]'); if (d) d.parentNode.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
   two: function () { var ent = topEl(); ent.p.two = true; V.results.paint(ent, true); },
@@ -1309,9 +1311,10 @@ app.addEventListener('click', function (e) {
 });
 /* ---------- 一覧：よこスワイプで「家にあるものだけ／買い足せば」を切りかえる ---------- */
 function swTab(ent, to, dir) {   // dir：-1＝左へ送る、1＝右へ送る
-  var rows = ent.el.querySelector('.rows'); rows.style.transition = 'transform .12s ease-in, opacity .12s'; rows.style.transform = 'translateX(' + (dir * 60) + '%)'; rows.style.opacity = '0';
+  var rows = ent.el.querySelector('.rows'), tk = ent._swk = (ent._swk || 0) + 1; rows.style.transition = 'transform .12s ease-in, opacity .12s'; rows.style.transform = 'translateX(' + (dir * 60) + '%)'; rows.style.opacity = '0';
   if (!S.tip) S.tip = {}; S.tip.sw = 9; keep();
   setTimeout(function () {
+    if (ent._swk !== tk) { rows.style.transition = ''; rows.style.transform = ''; rows.style.opacity = ''; return; }   // そのあいだに タブのボタンが押された
     ent.p.tab = to; ent.p.buy = null; if (ent.p.fa) { ent.p.fm = 0; ent.p.fa = 0; } V.results.paint(ent); saveRoute();
     var r2 = ent.el.querySelector('.rows'); r2.style.transition = 'none'; r2.style.transform = 'translateX(' + (-dir * 36) + 'px)'; r2.style.opacity = '0'; r2.offsetWidth;
     r2.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s'; r2.style.transform = ''; r2.style.opacity = '';
@@ -1345,6 +1348,7 @@ function swTab(ent, to, dir) {   // dir：-1＝左へ送る、1＝右へ送る
   var sx = 0, sy = 0, st = 0, on = 0, el = null, g = null;
   var ix = function () { for (var i = 0; i < NVT.length; i++) if (NVT[i][0] === nvTab(el)) return i; return 0; };
   app.addEventListener('touchstart', function (e) {
+    if (on === 2 && g) { g.style.transition = 'transform .18s, opacity .18s'; g.style.transform = ''; g.style.opacity = ''; }
     on = 0; el = null; if (sheet || e.touches.length !== 1) return; var ent = topEl(); if (!ent || ent.name !== 'name' || ent.el.querySelector('.q').value) return;
     var t = e.target; if (t.closest && t.closest('.find, .top, .bar')) return;
     sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); if (sx < 28) return;   // 左のふちは「もどる」の動きにゆずる
@@ -1422,9 +1426,9 @@ function syncPhotos(ver) {   // 置き場の写真が変わっていたら、受
   });
 }
 /* ---------- 合言葉の画面 ---------- */
-V.lock = { html: function (ent) { return '<div class="body"><h1>' + (ent.p.again ? 'あたらしい あいことばを 入れてね' : 'あいことばを 入れてね') + '</h1><p>' + (ent.p.again ? 'アプリが新しくなりました。' : '最初の1回だけ。次からは聞きません。') + '</p><input id="pw" inputmode="numeric" autocomplete="off" placeholder="数字16けた"><p class="er"></p><button class="go tap" data-act="unlock">ひらく</button>' + (iosTab() ? '<div class="ins"><b>アプリにして使うなら、あいことばの前に</b><ol><li>Safari の 共有ボタン（□から↑が出ている印）を押す</li><li>「ホーム画面に追加」を押す<small>見つからないときは「…」や「その他」の中</small></li><li>「追加」を押す</li></ol>ホーム画面に できた「きょうのごはん」から開いて、そこで あいことばを入れてね</div>' : '') + '</div>'; } };
+V.lock = { html: function (ent) { return '<div class="body' + (iosTab() ? ' wi' : '') + '"><h1>' + (ent.p.again ? 'あたらしい あいことばを 入れてね' : 'あいことばを 入れてね') + '</h1><p>' + (ent.p.again ? 'アプリが新しくなりました。' : '最初の1回だけ。次からは聞きません。') + '</p><input id="pw" inputmode="numeric" autocomplete="off" placeholder="数字16けた"><p class="er"></p><button class="go tap" data-act="unlock">ひらく</button>' + (iosTab() ? '<div class="ins"><b>アプリにして使うなら、あいことばの前に</b><ol><li>Safari の 共有ボタン（□から↑が出ている印）を押す</li><li>「ホーム画面に追加」を押す<small>見つからないときは「…」や「その他」の中</small></li><li>「追加」を押す</li></ol>ホーム画面に できた「きょうのごはん」から開いて、そこで あいことばを入れてね</div>' : '') + '</div>'; } };
 // iPhone・iPad の Safari のタブで開いている（ホーム画面のアプリではない）
-function iosTab() { try { return /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } }
+function iosTab() { try { return (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) && !navigator.standalone && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } }
 function unlock() {
   var el = topEl().el, pw = el.querySelector('#pw').value.replace(/\D/g, ''), er = el.querySelector('.er'), b = el.querySelector('.go');
   if (pw.length < 4 || b._busy) return; b._busy = 1; b.textContent = 'ひらいています…'; er.textContent = '';
