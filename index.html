@@ -775,18 +775,49 @@ function recCard() {
   return h + '</div>';
 }
 var KLI = 0, KSH = 0;
+/* きょうの ひとこと（はは＝おかあさん、ちち＝おとうさん） */
+var KWD = ['にちようび', 'げつようび', 'かようび', 'すいようび', 'もくようび', 'きんようび', 'どようび'];
+var KWK = ['にちようび。<br>みんなで ゆっくり しよ', 'げつようび。<br>ぼちぼち いこうね', 'かようび。<br>きょうも よろしくね', 'すいようび。<br>しゅうの まんなか だよ', 'もくようび。<br>あと すこし！', 'きんようび！<br>いっしゅうかん おつかれさま', 'どようび！<br>のんびり しようね'];
+var KTH = ['はは、いつも<br>ありがとう', 'ははの ごはん、<br>だいすき', 'むりしないでね。<br>はは が いちばん', 'ちちも<br>はは に ありがとう だって', 'はは と ちちと<br>いっしょに いただきます', 'はは、きょうも<br>ごきげんで いこうね'];
+var KSE = { 1: ['さむいね。<br>おなべ たべたいな', 'ふゆの だいこん、<br>あまくて おいしいって'], 2: ['まだ さむいね。<br>あったかいの たべたいな', 'ほうれんそうが<br>おいしい きせつ だよ'], 3: ['はるキャベツ、<br>やわらかくて おいしいって', 'すこしずつ<br>あったかく なってきたね'], 4: ['しんたまねぎ、<br>あまくて おいしいって', 'さくら さいたかな？'], 5: ['しんじゃが の<br>きせつ だよ', 'かぜが<br>きもちいいね'], 6: ['あめの日は<br>おうちで ことこと', 'じめじめ するね。<br>さっぱりしたの どう？'], 7: ['なすや トマトが<br>おいしい きせつ だよ', 'あついね。<br>みず のんでね'], 8: ['あついね。<br>さっぱりしたの どう？', 'とうもろこし、<br>あまくて おいしいって'], 9: ['さんまや さつまいもの<br>きせつ だよ', 'すずしく<br>なってきたね'], 10: ['きのこが<br>おいしい きせつ だよ', 'あきだね。<br>くりごはん たべたいな'], 11: ['さむく<br>なってきたね', 'りんごや さつまいもが<br>おいしいって'], 12: ['ゆずや かぼちゃで<br>からだ ぽかぽか', 'もうすぐ<br>おしょうがつ だね'] };
+function kNthSun(y, m, n) { var f = new Date(y, m - 1, 1).getDay(); return 1 + (7 - f) % 7 + (n - 1) * 7; }   // m月の n番めの日曜の日にち
+function kidEvent(d) {
+  var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate(), k = m * 100 + dd;
+  if (k >= 101 && k <= 103) return 'あけまして<br>おめでとう！';
+  if (k === 107) return 'きょうは ななくさ。<br>おかゆの 日 だよ';
+  if (m === 2 && dd === (y % 4 === 1 ? 2 : 3)) return 'きょうは せつぶん。<br>おには そと！';
+  if (k === 214) return 'バレンタイン！<br>ちちに チョコ あげる？';
+  if (k === 303) return 'ひなまつり！<br>ちらしずし たべたいな';
+  if (k === 505) return 'こどもの日！<br>かしわもち たべたいな';
+  if (m === 5 && dd === kNthSun(y, 5, 2)) return 'ははの日！<br>はは、いつも ありがとう';
+  if (m === 6 && dd === kNthSun(y, 6, 3)) return 'ちちの日！<br>ちちにも ありがとう';
+  if (k === 707) return 'たなばた！<br>ねがいごと なににする？';
+  if (k === 1031) return 'ハロウィン！<br>かぼちゃの りょうり どう？';
+  if (k === 1221 || k === 1222) return 'そろそろ とうじ。<br>かぼちゃと ゆず だよ';
+  if (k === 1224 || k === 1225) return 'メリー<br>クリスマス！';
+  if (k === 1231) return 'おおみそか。<br>ことしも ありがとう';
+  return '';
+}
+// その日の ひとこと（日付で決まる。1日のあいだは同じ）
+function kidDaily(d) {
+  var n = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000), m = d.getMonth() + 1, i = Math.floor(n / 4), c = ((n % 4) + 4) % 4;
+  if (c === 0) return 'きょうは ' + m + 'がつ ' + d.getDate() + 'にち、<br>' + KWD[d.getDay()] + ' だよ';
+  if (c === 1) return KSE[m][i % KSE[m].length];
+  if (c === 2) return KTH[i % KTH.length];
+  return KWK[d.getDay()];
+}
 function kidLines() {
-  var d = new Date(), h = d.getHours(), wd = d.getDay(), mo = d.getMonth() + 1, L = [], td = madeOn(ymd()), yd = madeOn(dayAdd(-1));
+  var d = new Date(), h = d.getHours(), wd = d.getDay(), mo = d.getMonth() + 1, L = [], td = madeOn(ymd()), yd = madeOn(dayAdd(-1)), ke = kidEvent(d), kd = kidDaily(d);
   if (td.length) L.push(esc(shortName(BYID[td[td.length - 1]], 9)) + '、<br>つくってくれて ありがとう');
+  if (ke) L.push(ke); if (L.indexOf(kd) < 0) L.push(kd);
   else if (yd.length) L.push('きのうの ' + esc(shortName(BYID[yd[yd.length - 1]], 8)) + '、<br>おいしかった？');
   if (h < 5) L.push('おそくまで<br>おつかれさま');
   else if (h < 10) L.push('おはよう！<br>きょうは なに たべる？');
   else if (h < 15) L.push('ばんごはん、<br>いまのうちに きめちゃう？');
   else if (h < 19) L.push('ゆうがた だね。<br>むりせず いこうね');
   else L.push('きょうも いちにち<br>おつかれさま');
-  if (wd === 5) L.push('きんようび！<br>いっしゅうかん おつかれさま');
   if (wd === 0 || wd === 6) L.push('おやすみの日は<br>ことこと じっくり？');
-  L.push(mo === 12 || mo <= 2 ? 'さむいね。<br>あったかいの たべたいな' : mo <= 5 ? 'はるの やさいが<br>おいしい きせつ だよ' : mo <= 8 ? 'あついね。<br>さっぱりしたの どう？' : 'きのこや おいもが<br>おいしい きせつ だよ');
+  if (L.indexOf(KTH[0]) < 0) L.push(KTH[0]);
   if (SALEON) { var tp = saleTop(); if (tp.length) L.push(esc(String(saleName(tp[0].x)).slice(0, 9)) + 'が<br>' + (saleTom() ? 'あした' : 'きょう') + ' やすいって'); }
   L.push('きょうは<br>なに つくる？');
   return L;
@@ -1498,7 +1529,7 @@ idb().then(function () { return Promise.all([phAll().catch(function () { return 
   if (a[1]) { setData(a[1]); start(); bg(); } else go('lock');
 }).catch(function () { go('lock'); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { document.documentElement.setAttribute('data-sw', 'ready'); }).catch(function (e) { document.documentElement.setAttribute('data-sw', 'error ' + e); });
-window.HC = { LG: LG, state: function () { return { stack: stack.map(function (e) { return e.name; }), have: S.have, n: R.length, tab: HT, ask: (S.ask || []).length, sday: SDAY }; }, resale: function () { buildSale(true); paintHome(); } };
+window.HC = { LG: LG, kidDaily: kidDaily, kidEvent: kidEvent, kidLines: function () { return kidLines(); }, state: function () { return { stack: stack.map(function (e) { return e.name; }), have: S.have, n: R.length, tab: HT, ask: (S.ask || []).length, sday: SDAY }; }, resale: function () { buildSale(true); paintHome(); } };
 })();
 </script>
 </body>
