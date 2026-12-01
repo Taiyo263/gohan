@@ -1393,7 +1393,7 @@ var ACT = {
   open: function () {},
   made: function (t) { var id = t.getAttribute('data-id'), on = toggleMade(id), w = t.closest('.mkw'); if (w) w.innerHTML = mkwHtml(id); else t.outerHTML = madeBtn(id); if (on && BYID[id]) openSheet(celebHtml(id)); else toast('取り消しました'); },
   stk: function (t) { var id = t.getAttribute('data-id'), v = t.getAttribute('data-v'), a = stkOf(id).slice(), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); if (a.length) S.stk[id] = a; else delete S.stk[id]; keep(); t.classList.toggle('on', i < 0); },
-  kid: function () { KLI++; KSH++; KRARE = Math.random() < 1 / 12 ? KRA[Math.floor(Math.random() * KRA.length)] : null; paintHome(); },
+  kid: function () { KLI++; KSH++; KRARE = Math.random() < 1 / 10 ? KRA[Math.floor(Math.random() * KRA.length)] : null; paintHome(); },
   voice: function () { VO = { k: '', w: voWhere() }; openSheet(voSheet()); voPaint(); },
   vk: function (t) { var k = t.getAttribute('data-k'); VO.k = VO.k === k ? '' : k; voPaint(); },
   vsend: function (t) {
