@@ -801,12 +801,11 @@ function kidEvent(d) {
   if (k === 1231) return 'おおみそか。<br>ことしも ありがとう';
   return '';
 }
-// こどもの ことば（月齢で 育つ）。（ ）の中は はは への 通訳
-var KB0 = ['まんま！ まんま！<br>（ごはん たのしみ）', 'あー うー<br>（はは、だいすき って いったの）', 'ぶーぶー！<br>（いまの わかった？）', 'だっこ してー<br>（ちょっとだけで いいから）', 'ぱちぱち！<br>（はは、すごいね）', 'いないいない…<br>ばあ！', 'んまんま<br>（きょうの ごはん なあに？）', 'きゃっきゃっ<br>（はは、おもしろい）'];
-var KB1 = ['はは！ はは！<br>（よんだだけ）', 'まんま、<br>おいちい！', 'これ なあに？<br>（ぜんぶ しりたい）', 'ちち、<br>どこ いった？', 'はは、<br>だっこ！', 'いっちょ たべよ！'];
-var KB2 = ['はは、きょうの ごはん<br>なあに？', 'ゆっくりで いいよ。<br>まってるね', 'はは の ごはん、<br>いちばん すき！', 'おてつだい<br>してあげよっか？'];
-// いやし（くすっと・ほっと する一言）
-var KHL = ['はは の だっこ、<br>せかいいち あったかい', 'きょうは てぬきでも<br>だいじょうぶ だよ', 'ねぐせの はは も<br>かわいいよ', 'ちょっと ねむいね。<br>いっしょに おひるね しよ', 'はは が わらうと、<br>うれしくなる', 'おむつ かえてくれて<br>いつも ありがとう', 'ははの うた、<br>また きかせてね', 'よるも がんばってくれて<br>ありがとね', 'はは は がんばりすぎ。<br>すこし やすんで', 'ごはん、<br>のこしても ゆるしてね', 'ははの においで<br>あんしん するんだ', 'いつか いっしょに<br>りょうり しようね'];
+// こどもからの メッセージ（ふつうの やさしい言葉。喃語は使わない）
+var KB0 = ['はは の ごはん、<br>たのしみ だな', 'はは と いっしょだと<br>うれしいな', 'きょうも<br>いっしょに いようね', 'はは の こえ、<br>だいすき', 'ぎゅって してくれて<br>ありがとう', 'はは の えがお、<br>だいすき', 'いっしょに<br>おさんぽ いきたいな', 'きょうの ごはん、<br>なにかな？'];
+var KB1 = KB0, KB2 = KB0;
+// いやし（ほっと する一言。受け取り方で 傷つきうる言葉は 入れない）
+var KHL = ['はは の だっこ、<br>せかいいち あったかい', 'いっしょに<br>おひるね したいな', 'はは が わらうと、<br>うれしくなる', 'おむつ かえてくれて<br>いつも ありがとう', 'ははの うた、<br>また きかせてね', 'よるも そばに いてくれて<br>ありがとね', 'はは、いつも<br>がんばってくれて ありがとう', 'ははの においで<br>あんしん するんだ', 'いつか いっしょに<br>りょうり しようね', 'ははの て、<br>やさしくて すき', 'はは の こ で<br>しあわせ だよ'];
 // たまに出る 特別な一言（★で始まる＝キラッと出す）
 var KRA = ['★ひみつだよ。<br>はは が いちばん すき', '★うまれてきて よかった。<br>はは の こ で よかった', '★きょうは とくべつ。<br>はは に ぎゅー', '★ちちには ないしょ。<br>はは が せかいいち', '★おおきくなったら<br>はは に ごはん つくるね', '★はは、いつも<br>みてるよ。ありがとう'];
 var KRARE = null;
@@ -821,7 +820,7 @@ function kAgeLine(d) {
   return '';
 }
 function kTalk(d, i) { var a = kAge(d), P = a >= 0 && a < 12 ? KB0 : a >= 12 && a < 24 ? KB1 : a >= 24 ? KB2 : KB0; return P[i % P.length]; }
-// 天気（東京の中心の位置で 1日1回。読めないときは 出さない）
+// 天気（江東区役所のあたりの位置で 1日1回。本人 12/1「江東区の天気にして」。読めないときは 出さない）
 function kWx() { var w = load('hc.wx', null); return w && w.d === ymd() ? w : null; }
 function kWxLine(w) {
   if (!w) return ''; var c = w.c;
@@ -834,7 +833,7 @@ function kWxLine(w) {
 }
 function kWxGet() {
   if (kWx()) return; var t = ymd();
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=139.69&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=1', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=35.67&longitude=139.82&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=1', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
     var dd = j && j.daily; if (!dd || !dd.weather_code) return; save('hc.wx', { d: t, c: +dd.weather_code[0], mx: +dd.temperature_2m_max[0], mn: +dd.temperature_2m_min[0], n: kDayN(new Date()) });
     if (stack.length === 1 && stack[0].name === 'home' && !sheet && !KLI) paintHome();
   }).catch(function () {});
