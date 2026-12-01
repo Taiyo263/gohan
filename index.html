@@ -377,6 +377,8 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .cel .cb{display:inline-block;position:relative;margin:18px 0 0;background:#fff;color:#4A3B2C;border-radius:999px;padding:8px 18px;font-family:'Yomogi',var(--hand);font-weight:400;font-size:16px;box-shadow:0 2px 10px rgba(60,45,20,.18)}
 .cel .cb::before{content:'';position:absolute;left:50%;top:-11px;margin-left:-6px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(60,45,20,.16)}
 .cel .cb::after{content:'';position:absolute;left:50%;top:-19px;margin-left:2px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(60,45,20,.16)}
+.s-home .bub.rare{background:linear-gradient(180deg,#fff 0%,#FFF4D2 100%);box-shadow:0 0 0 2px #F3CF6E,0 2px 16px rgba(240,190,60,.5)}
+.s-home .bub .sp{font-style:normal;margin-right:3px}
 .s-home .bub::before{content:'';position:absolute;left:22px;bottom:-12px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(60,45,20,.16)}
 .s-home .bub::after{content:'';position:absolute;left:12px;bottom:-22px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(60,45,20,.16)}
 .cel .cg{margin:10px 0 0;font-family:var(--hand);font-weight:600;font-size:25px;line-height:1.3}
@@ -799,30 +801,85 @@ function kidEvent(d) {
   if (k === 1231) return 'おおみそか。<br>ことしも ありがとう';
   return '';
 }
-// その日の ひとこと（日付で決まる。1日のあいだは同じ）
-function kidDaily(d) {
-  var n = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000), m = d.getMonth() + 1, i = Math.floor(n / 4), c = ((n % 4) + 4) % 4;
-  if (c === 0) return 'きょうは ' + m + 'がつ ' + d.getDate() + 'にち、<br>' + KWD[d.getDay()] + ' だよ';
-  if (c === 1) return KSE[m][i % KSE[m].length];
-  if (c === 2) return KTH[i % KTH.length];
-  return KWK[d.getDay()];
+// ゆのぴの ことば（月齢で 育つ）。（ ）の中は はは への 通訳
+var KB0 = ['まんま！ まんま！<br>（ごはん たのしみ）', 'あー うー<br>（はは、だいすき って いったの）', 'ぶーぶー！<br>（いまの わかった？）', 'だっこ してー<br>（ちょっとだけで いいから）', 'ぱちぱち！<br>（はは、すごいね）', 'いないいない…<br>ばあ！', 'んまんま<br>（きょうの ごはん なあに？）', 'きゃっきゃっ<br>（はは、おもしろい）'];
+var KB1 = ['はは！ はは！<br>（よんだだけ）', 'まんま、<br>おいちい！', 'これ なあに？<br>（ぜんぶ しりたい）', 'ちち、<br>どこ いった？', 'はは、<br>だっこ！', 'いっちょ たべよ！'];
+var KB2 = ['はは、きょうの ごはん<br>なあに？', 'ゆっくりで いいよ。<br>まってるね', 'はは の ごはん、<br>いちばん すき！', 'おてつだい<br>してあげよっか？'];
+// いやし（くすっと・ほっと する一言）
+var KHL = ['はは の だっこ、<br>せかいいち あったかい', 'きょうは てぬきでも<br>だいじょうぶ だよ', 'ねぐせの はは も<br>かわいいよ', 'ちょっと ねむいね。<br>いっしょに おひるね しよ', 'はは が わらうと、<br>うれしくなる', 'おむつ かえてくれて<br>いつも ありがとう', 'ははの うた、<br>また きかせてね', 'よるも がんばってくれて<br>ありがとね', 'はは は がんばりすぎ。<br>すこし やすんで', 'ごはん、<br>のこしても ゆるしてね', 'ははの においで<br>あんしん するんだ', 'いつか いっしょに<br>りょうり しようね'];
+// たまに出る 特別な一言（★で始まる＝キラッと出す）
+var KRA = ['★ひみつだよ。<br>はは が いちばん すき', '★うまれてきて よかった。<br>はは の こ で よかった', '★きょうは とくべつ。<br>はは に ぎゅー', '★ちちには ないしょ。<br>はは が せかいいち', '★おおきくなったら<br>はは に ごはん つくるね', '★はは、いつも<br>みてるよ。ありがとう'];
+var KRARE = null;
+function kDayN(d) { return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); }
+// 誕生日からの月数（誕生日が分からないときは -1）
+function kAge(d) { var b = /^(\d{4})-(\d\d)-(\d\d)$/.exec(CFG.bd || ''); if (!b) return -1; var m = (d.getFullYear() - b[1]) * 12 + (d.getMonth() + 1 - b[2]); if (d.getDate() < +b[3]) m--; return m; }
+function kAgeLine(d) {
+  var b = /^(\d{4})-(\d\d)-(\d\d)$/.exec(CFG.bd || ''); if (!b) return ''; var a = kAge(d);
+  if (d.getMonth() + 1 === +b[2] && d.getDate() === +b[3] && a >= 12) return a === 12 ? 'きょうで 1さい！<br>はは、うんでくれて ありがとう' : 'おたんじょうび！<br>はは、いつも ありがとう';
+  if (d.getDate() === +b[3] && a >= 1) return 'きょうで ' + (a < 12 ? a + 'かげつ' : Math.floor(a / 12) + 'さい' + (a % 12 ? ' ' + a % 12 + 'かげつ' : '')) + '！<br>はは、いつも ありがとう';
+  if (a % 12 === 11) { var nb = new Date(d.getFullYear() + (d.getMonth() + 1 > +b[2] ? 1 : 0), +b[2] - 1, +b[3]), dl = Math.round((nb - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000); if (dl > 0 && dl <= 7) return 'もうすぐ ' + (Math.floor(a / 12) + 1) + 'さい！<br>あと ' + dl + 'にち'; }
+  return '';
 }
+function kTalk(d, i) { var a = kAge(d), P = a >= 0 && a < 12 ? KB0 : a >= 12 && a < 24 ? KB1 : a >= 24 ? KB2 : KB0; return P[i % P.length]; }
+// 天気（東京の中心の位置で 1日1回。読めないときは 出さない）
+function kWx() { var w = load('hc.wx', null); return w && w.d === ymd() ? w : null; }
+function kWxLine(w) {
+  if (!w) return ''; var c = w.c;
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'ゆき だって！<br>あったかく してね';
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95) return w.n % 2 ? 'あめの日は<br>はは と ごろごろ' : 'あめ だね。<br>おうちで ことこと しよ';
+  if (w.mx >= 30) return 'きょうは あついよ。<br>みず のんでね';
+  if (w.mx <= 9) return 'きょうは さむいよ。<br>あったかいの たべよ';
+  if (c <= 1) return 'いい てんき！<br>おせんたく びより';
+  return '';
+}
+function kWxGet() {
+  if (kWx()) return; var t = ymd();
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=35.69&longitude=139.69&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo&forecast_days=1', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+    var dd = j && j.daily; if (!dd || !dd.weather_code) return; save('hc.wx', { d: t, c: +dd.weather_code[0], mx: +dd.temperature_2m_max[0], mn: +dd.temperature_2m_min[0], n: kDayN(new Date()) });
+    if (stack.length === 1 && stack[0].name === 'home' && !sheet && !KLI) paintHome();
+  }).catch(function () {});
+}
+// 作った料理への ひとこと
+function kMadeLine(id, today) {
+  var r = BYID[id]; if (!r) return ''; var nm = esc(shortName(r, 9)), hs = S.hist.filter(function (h) { return h.id === id; }), n = hs.length;
+  if (!today) return 'きのうの ' + esc(shortName(r, 8)) + '、<br>おいしかった？';
+  var before = hs.filter(function (h) { return h.d < ymd(); }).map(function (h) { return h.d; }).sort(); var last = before[before.length - 1];
+  if (last && daysAgo(last) >= 30) return 'ひさしぶりの ' + esc(shortName(r, 8)) + '！<br>なつかしいね';
+  if (n >= 2) return nm + '、<br>' + n + 'かいめ！ ははの とくいだね';
+  return nm + '、<br>つくってくれて ありがとう';
+}
+// その日の ひとこと（日付で決まる。1日のあいだは同じ。6種類を順に）
+function kidDaily(d) {
+  var n = kDayN(d), m = d.getMonth() + 1, i = Math.floor(n / 6), c = ((n % 6) + 6) % 6;
+  if (c === 0) return 'きょうは ' + m + 'がつ ' + d.getDate() + 'にち、<br>' + KWD[d.getDay()] + ' だよ';
+  if (c === 1) return kWxLine(kWx()) || KSE[m][i % KSE[m].length];
+  if (c === 2) return KTH[i % KTH.length];
+  if (c === 3) return kTalk(d, i);
+  if (c === 4) return KWK[d.getDay()];
+  return KHL[i % KHL.length];
+}
+function kidRareDay(d) { var n = kDayN(d); return ((n * 37) % 10 + 10) % 10 === 7 ? KRA[Math.floor(n / 10) % KRA.length] : ''; }
 function kidLines() {
-  var d = new Date(), h = d.getHours(), wd = d.getDay(), mo = d.getMonth() + 1, L = [], td = madeOn(ymd()), yd = madeOn(dayAdd(-1)), ke = kidEvent(d), kd = kidDaily(d);
-  if (td.length) L.push(esc(shortName(BYID[td[td.length - 1]], 9)) + '、<br>つくってくれて ありがとう');
-  if (ke) L.push(ke); if (L.indexOf(kd) < 0) L.push(kd);
-  else if (yd.length) L.push('きのうの ' + esc(shortName(BYID[yd[yd.length - 1]], 8)) + '、<br>おいしかった？');
-  if (h < 5) L.push('おそくまで<br>おつかれさま');
-  else if (h < 10) L.push('おはよう！<br>きょうは なに たべる？');
-  else if (h < 15) L.push('ばんごはん、<br>いまのうちに きめちゃう？');
-  else if (h < 19) L.push('ゆうがた だね。<br>むりせず いこうね');
-  else L.push('きょうも いちにち<br>おつかれさま');
-  if (wd === 0 || wd === 6) L.push('おやすみの日は<br>ことこと じっくり？');
-  if (L.indexOf(KTH[0]) < 0) L.push(KTH[0]);
-  if (SALEON) { var tp = saleTop(); if (tp.length) L.push(esc(String(saleName(tp[0].x)).slice(0, 9)) + 'が<br>' + (saleTom() ? 'あした' : 'きょう') + ' やすいって'); }
-  L.push('きょうは<br>なに つくる？');
+  var d = new Date(), h = d.getHours(), wd = d.getDay(), L = [], td = madeOn(ymd()), yd = madeOn(dayAdd(-1)), ke = kidEvent(d), ka = kAgeLine(d), kd = kidDaily(d), kr = kidRareDay(d), wx = kWxLine(kWx());
+  var add = function (x) { if (x && L.indexOf(x) < 0) L.push(x); };
+  if (td.length) add(kMadeLine(td[td.length - 1], true));
+  add(ke); add(ka); add(kr); add(kd);
+  if (!td.length && yd.length) add(kMadeLine(yd[yd.length - 1], false));
+  add(wx);
+  if (h < 5) add('おそくまで<br>おつかれさま');
+  else if (h < 10) add('おはよう！<br>きょうは なに たべる？');
+  else if (h < 15) add('ばんごはん、<br>いまのうちに きめちゃう？');
+  else if (h < 19) add('ゆうがた だね。<br>むりせず いこうね');
+  else add('きょうも いちにち<br>おつかれさま');
+  add(kTalk(d, kDayN(d) + 1)); add(KHL[(kDayN(d) + 3) % KHL.length]);
+  if (wd === 0 || wd === 6) add('おやすみの日は<br>ことこと じっくり？');
+  add(KTH[0]);
+  if (SALEON) { var tp = saleTop(); if (tp.length) add(esc(String(saleName(tp[0].x)).slice(0, 9)) + 'が<br>' + (saleTom() ? 'あした' : 'きょう') + ' やすいって'); }
+  add('きょうは<br>なに つくる？');
   return L;
 }
+// 吹き出しの中身（★で始まる一言は キラッと出す）
+function kidBub(kl) { var t = KRARE || kl[KLI % kl.length] || '', r = t.charAt(0) === '★'; return '<div class="bub' + (r ? ' rare' : '') + '">' + (r ? '<i class="sp">✨</i>' + t.slice(1) : t) + '</div>'; }
 var SEASON = {
   冬: ['大根', '白菜', 'ねぎ', 'ほうれん草', '小松菜', 'かぶ', 'れんこん', 'ごぼう', '里いも', 'ブロッコリー', '長いも', '芽キャベツ', 'チンゲン菜', 'ぶり', 'たら', 'かれい', '金目鯛', 'ゆず', 'りんご'],
   春: ['キャベツ', 'たけのこ', 'アスパラガス', '絹さや', 'セロリ', 'にら', '山菜', 'いちご', 'あさり', 'たい', '豆の野菜（いんげん・えんどうなど）'],
@@ -906,7 +963,7 @@ V.home = {
     if (HT !== 'home') return '<div class="htop">' + (HT === 'fav' ? 'お気に入り' : 'わが家の ごはん帳') + '</div><div class="body"><div class="res"></div></div>' + askBar(true) + tabs;
     var wide = PH.filter(function (p) { return p.wide; }), w = wide.length ? wide[(dayNum() + KSH) % wide.length] : (PH.length ? PH[(dayNum() + KSH) % PH.length] : null), kl = D ? kidLines() : ['きょうは<br>なに つくる？'];
     var kid = esc(CFG.kid || 'こども');
-    var card = '<div class="card' + (w ? '' : ' np') + '" data-act="kid">' + (w ? '<img alt="" src="' + (w.wide || w.face) + '"><span class="tag">きょうの ' + kid + '</span>' : '') + '<div class="bub">' + kl[KLI % kl.length] + '</div></div>';
+    var card = '<div class="card' + (w ? '' : ' np') + '" data-act="kid">' + (w ? '<img alt="" src="' + (w.wide || w.face) + '"><span class="tag">きょうの ' + kid + '</span>' : '') + kidBub(kl) + '</div>';
     var tk = '';
     if (D) {
       var nw = S.news && S.news.ids ? S.news.ids.map(function (i) { return BYID[i]; }).filter(Boolean) : [];
@@ -1337,7 +1394,7 @@ var ACT = {
   open: function () {},
   made: function (t) { var id = t.getAttribute('data-id'), on = toggleMade(id), w = t.closest('.mkw'); if (w) w.innerHTML = mkwHtml(id); else t.outerHTML = madeBtn(id); if (on && BYID[id]) openSheet(celebHtml(id)); else toast('取り消しました'); },
   stk: function (t) { var id = t.getAttribute('data-id'), v = t.getAttribute('data-v'), a = stkOf(id).slice(), i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); if (a.length) S.stk[id] = a; else delete S.stk[id]; keep(); t.classList.toggle('on', i < 0); },
-  kid: function () { KLI++; KSH++; paintHome(); },
+  kid: function () { KLI++; KSH++; KRARE = Math.random() < 1 / 12 ? KRA[Math.floor(Math.random() * KRA.length)] : null; paintHome(); },
   voice: function () { VO = { k: '', w: voWhere() }; openSheet(voSheet()); voPaint(); },
   vk: function (t) { var k = t.getAttribute('data-k'); VO.k = VO.k === k ? '' : k; voPaint(); },
   vsend: function (t) {
@@ -1513,7 +1570,7 @@ function start() {
 }
 function bg() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-  LG.add('o', LG.mode()); setTimeout(function () { LG.flush(); }, 6000);
+  LG.add('o', LG.mode()); setTimeout(function () { LG.flush(); }, 6000); kWxGet();
   if (voOn()) setTimeout(function () { voFlush().then(function () { if (sheet && VO) voPaint(); }); }, 5000);   // 前に送れなかった「つたえる」を送り直す
   fetch('data.ver', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); }).then(function (v) {
     if (!v) return;
@@ -1531,7 +1588,7 @@ idb().then(function () { return Promise.all([phAll().catch(function () { return 
   if (a[1]) { setData(a[1]); start(); bg(); } else go('lock');
 }).catch(function () { go('lock'); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function () { document.documentElement.setAttribute('data-sw', 'ready'); }).catch(function (e) { document.documentElement.setAttribute('data-sw', 'error ' + e); });
-window.HC = { LG: LG, kidDaily: kidDaily, kidEvent: kidEvent, kidLines: function () { return kidLines(); }, state: function () { return { stack: stack.map(function (e) { return e.name; }), have: S.have, n: R.length, tab: HT, ask: (S.ask || []).length, sday: SDAY }; }, resale: function () { buildSale(true); paintHome(); } };
+window.HC = { LG: LG, kAge: kAge, kAgeLine: kAgeLine, kWxLine: kWxLine, kMadeLine: kMadeLine, kidRareDay: kidRareDay, KB: [KB0, KB1, KB2, KHL, KRA], kidDaily: kidDaily, kidEvent: kidEvent, kidLines: function () { return kidLines(); }, state: function () { return { stack: stack.map(function (e) { return e.name; }), have: S.have, n: R.length, tab: HT, ask: (S.ask || []).length, sday: SDAY }; }, resale: function () { buildSale(true); paintHome(); } };
 })();
 </script>
 </body>
