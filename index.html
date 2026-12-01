@@ -665,8 +665,9 @@ var LG = (function () {
   function flush(ka) {
     save(); if (busy || !on() || !st.q.length) return busy || Promise.resolve();
     var part = st.q.slice(0, ka ? 120 : 300), top = part[part.length - 1][0], b = new URLSearchParams();
-    b.append(D.lg.e, 'v1 dev=' + st.dev + ' os=' + os() + ' app=' + mode() + ' ver=' + (D.built || '') + ' w=' + (window.innerWidth || 0) + (test() ? ' test=1' : '') + '\n' + part.map(function (x) { return x[1]; }).join('\n'));
-    busy = fetch(D.lg.u, { method: 'POST', mode: 'no-cors', body: b, keepalive: !!ka }).then(function () { st.q = st.q.filter(function (x) { return x[0] > top; }); save(); busy = null; if (!ka && st.q.length >= 50) return flush(); }, function () { busy = null; });
+    if (ka) { st.q = st.q.filter(function (x) { return x[0] > top; }); save(); }   // 閉じるときは 送り出した時点で消す（完了を待てず、次に開いたとき 二重に送るため）
+    b.append(D.lg.e, 'v1 dev=' + st.dev + ' n0=' + part[0][0] + ' os=' + os() + ' app=' + mode() + ' ver=' + (D.built || '') + ' w=' + (window.innerWidth || 0) + (test() ? ' test=1' : '') + '\n' + part.map(function (x) { return x[1]; }).join('\n'));
+    busy = fetch(D.lg.u, { method: 'POST', mode: 'no-cors', body: b, keepalive: !!ka }).then(function () { if (!ka) { st.q = st.q.filter(function (x) { return x[0] > top; }); save(); } busy = null; if (!ka && st.q.length >= 50) return flush(); }, function () { busy = null; });
     return busy;
   }
   return { add: add, flush: flush, mode: mode, st: function () { return st; } };
@@ -680,7 +681,7 @@ var stack = [], sheet = null, uiBack = false, V = {}, PEND = null, HT = 'home';
 function topEl() { return stack[stack.length - 1]; }
 function go(name, p, quiet) {
   var el = document.createElement('section'); el.className = 'scr s-' + name;
-  var ent = { name: name, p: p || {}, el: el }; var prev = topEl(); LG.add('g', lgP(name, p) + (quiet ? ' (もどし)' : ''));
+  var ent = { name: name, p: p || {}, el: el }; var prev = topEl(); lgQC(); LG.add('g', lgP(name, p) + (quiet ? ' (もどし)' : ''));
   el.innerHTML = V[name].html(ent); app.appendChild(el); stack.push(ent);
   if (V[name].init) V[name].init(ent);
   mark(!prev);
@@ -691,7 +692,7 @@ function go(name, p, quiet) {
   saveRoute();
 }
 function pop(anim) {
-  var cur = stack.pop(), prev = topEl(); LG.add('b', cur.name + '>' + prev.name); prev.el.classList.remove('off'); if (cur.name === 'rec') wake(false);
+  var cur = stack.pop(), prev = topEl(); lgQC(); LG.add('b', cur.name + '>' + prev.name); prev.el.classList.remove('off'); if (cur.name === 'rec') wake(false);
   if (cur.name === 'results' && prev.name === 'pick') prev._lf = { fm: cur.p.fm && !cur.p.fa ? 1 : 0, fq: cur.p.fq, fr: cur.p.fr, t: Date.now() };   // 食材を変えても しぼりこみは そのまま
   if (V[prev.name].resume) V[prev.name].resume(prev);
   if (anim) { cur.el.classList.add('from-r'); prev.el.classList.remove('to-l'); setTimeout(function () { cur.el.remove(); }, 230); }
@@ -1462,8 +1463,9 @@ function voPaint() {
 function voKeep(sent) { var ta = sheet.querySelector('.vt'), cur = ta.value.trim(); if (!cur) return false; voList().push({ d: ymd(), k: VO.k || '', x: cur, w: VO.w, s: sent ? 1 : 0 }); if (S.fb.length > 60) S.fb = S.fb.slice(-60); keep(); ta.value = ''; VO.k = ''; return true; }
 app.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('vt')) voPaint(); });
 app.addEventListener('focusin', function (e) { if (!e.target.classList || !e.target.classList.contains('q')) return; var ent = topEl(); if (ent.name === 'pick') { ent.el.classList.add('sm'); V.pick.sug(ent, e.target.value); } });
-var lgQT = 0;
-app.addEventListener('input', function (e) { if (!e.target || !e.target.classList || !e.target.classList.contains('q')) return; var tg = e.target; clearTimeout(lgQT); lgQT = setTimeout(function () { var en = topEl(); if (!en || !tg.value.trim()) return; var c = en.name === 'name' ? en.el.querySelectorAll('.res [data-act=rec]').length : en.el.querySelectorAll('.sug button').length; LG.add('q', en.name + '|' + tg.value.trim() + '|' + c); }, 1500); });
+var lgQT = 0, lgQP = null;
+function lgQC() { clearTimeout(lgQT); if (lgQP) { var x = lgQP; lgQP = null; LG.add('q', x.s + '|' + x.q + '|' + x.c); } }   // 打った言葉を 記録する（1.5秒たったか、画面を移るとき）
+app.addEventListener('input', function (e) { if (!e.target || !e.target.classList || !e.target.classList.contains('q')) return; var tg = e.target, en = topEl(); if (!en) return; clearTimeout(lgQT); setTimeout(function () { if (topEl() !== en) return; var v = tg.value.trim(); lgQP = v ? { s: en.name, q: v, c: en.name === 'name' ? en.el.querySelectorAll('.res [data-act=rec]').length : en.el.querySelectorAll('.sug button').length } : null; }, 0); lgQT = setTimeout(lgQC, 1500); });
 app.addEventListener('input', function (e) { if (!e.target.classList || !e.target.classList.contains('q')) return; var ent = topEl(); if (ent.name === 'pick') V.pick.sug(ent, e.target.value); else if (ent.name === 'name') V.name.paint(ent); });
 app.addEventListener('keydown', function (e) { if (e.key !== 'Enter' || e.isComposing) return; var ent = topEl(); if (e.target.id === 'pw') { unlock(); return; } if (!e.target.classList.contains('q')) return; if (ent.name === 'pick') { var b = ent.el.querySelector('.sug button'); if (b && e.target.value) b.click(); else V.pick.end(ent); } else e.target.blur(); });
 document.addEventListener('touchstart', function () {}, { passive: true });
