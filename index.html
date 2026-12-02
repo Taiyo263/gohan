@@ -533,6 +533,7 @@ function keep() { if (!keepT) keepT = setTimeout(keepNow, 400); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && keepT) keepNow(); });
 window.addEventListener('pagehide', function () { if (keepT) keepNow(); });
 var D = null, R = [], BYID = {}, KEYS = [], KINFO = {}, PH = [], SALE = {}, SALEON = false;
+var APPV = '1202-1926', PHV = '';   // アプリの版（公開の日時）と 端末の写真の版
 var PHOTO = 'https://healsio.s3.ap-northeast-1.amazonaws.com/recipe-photo/jp/recipe/photo/';
 var PAGE = 'https://cocoroplus.jp.sharp/kitchen/recipe/hotcook/KN-HW16G/';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -690,7 +691,7 @@ var LG = (function () {
     save(); if (busy || !on() || !st.q.length) return busy || Promise.resolve();
     var part = st.q.slice(0, ka ? 120 : 300), top = part[part.length - 1][0], b = new URLSearchParams();
     if (ka) { st.q = st.q.filter(function (x) { return x[0] > top; }); save(); }   // 閉じるときは 送り出した時点で消す（完了を待てず、次に開いたとき 二重に送るため）
-    b.append(D.lg.e, 'v1 dev=' + st.dev + ' n0=' + part[0][0] + ' os=' + os() + ' app=' + mode() + ' ver=' + (D.built || '') + ' w=' + (window.innerWidth || 0) + (test() ? ' test=1' : '') + '\n' + part.map(function (x) { return x[1]; }).join('\n'));
+    b.append(D.lg.e, 'v1 dev=' + st.dev + ' n0=' + part[0][0] + ' os=' + os() + ' app=' + mode() + ' ver=' + (D.built || '') + ' appv=' + APPV + ' ph=' + String(PHV || '-').slice(0, 6) + ' np=' + PH.filter(function (x) { return x.id.charAt(0) === 'g'; }).length + ' w=' + (window.innerWidth || 0) + (test() ? ' test=1' : '') + '\n' + part.map(function (x) { return x[1]; }).join('\n'));
     busy = fetch(D.lg.u, { method: 'POST', mode: 'no-cors', body: b, keepalive: !!ka }).then(function () { if (!ka) { st.q = st.q.filter(function (x) { return x[0] > top; }); save(); } busy = null; if (!ka && st.q.length >= 50) return flush(); }, function () { busy = null; });
     return busy;
   }
@@ -1555,7 +1556,7 @@ function openRaw(buf, rawKey) { var u = new Uint8Array(buf); return crypto.subtl
 function syncPhotos(ver) {   // 置き場の写真が変わっていたら、受け取って端末に入れ直す（端末で足した写真はそのまま）
   if (!ver) return Promise.resolve();
   return kvGet('phv').then(function (cur) {
-    if (cur === ver) return;
+    PHV = cur || ''; if (cur === ver) return;
     return kvGet('key').then(function (key) { return fetch('photos.bin', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return openRaw(b, key); }); }).then(function (pt) {
       var u = new Uint8Array(pt), dv = new DataView(pt), n = dv.getUint32(0, true), off = 4 + n * 8, jobs = [];
       for (var i = 0; i < n; i++) (function (i) { var a = dv.getUint32(4 + i * 8, true), w = dv.getUint32(8 + i * 8, true), fa = u.slice(off, off + a), wi = w ? u.slice(off + a, off + a + w) : null; off += a + w;
@@ -1564,7 +1565,7 @@ function syncPhotos(ver) {   // 置き場の写真が変わっていたら、受
     }).then(function (list) {
       var old = PH.filter(function (p) { return p.id.charAt(0) === 'g' || p.id.charAt(0) === 'k'; });
       return old.reduce(function (pr, p) { return pr.then(function () { return phDel(p.id); }); }, Promise.resolve()).then(function () { return list.reduce(function (pr, p) { return pr.then(function () { return phPut(p); }); }, Promise.resolve()); }).then(function () {
-        PH = list.concat(PH.filter(function (p) { return old.indexOf(p) < 0; })); return kvSet('phv', ver);
+        PH = list.concat(PH.filter(function (p) { return old.indexOf(p) < 0; })); PHV = ver; return kvSet('phv', ver);
       }).then(function () { if (stack.length === 1 && stack[0].name === 'home') V.home.resume(stack[0]); });
     });
   });
@@ -1593,6 +1594,7 @@ function start() {
 }
 function bg() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  kvGet('phv').then(function (v) { if (!PHV) PHV = v || ''; }).catch(function () {});
   LG.add('o', LG.mode()); setTimeout(function () { LG.flush(); }, 6000); kWxGet();
   if (voOn()) setTimeout(function () { voFlush().then(function () { if (sheet && VO) voPaint(); }); }, 5000);   // 前に送れなかった「つたえる」を送り直す
   fetch('data.ver', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); }).then(function (v) {
