@@ -284,7 +284,16 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .gacha{width:100%;height:66px;border-radius:18px;background:var(--y);font-family:var(--maru);font-weight:700;font-size:17px;margin-top:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .gacha small{font-family:var(--body);font-size:12px;font-weight:500}
 .svh{margin:4px 0 10px;font-size:12px;line-height:1.7;color:var(--sub)}
-.sv button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EFE8DA;text-align:left}
+.sv .svi{border-bottom:1px solid #EFE8DA;padding-bottom:10px}
+.sv .svi>button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 0 8px;text-align:left}
+.sv .sr3{display:flex;gap:8px;margin-left:108px}
+.sv .sr3 button{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+.sv .sr3 img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:9px;background:#EFE7D8}
+.sv .sr3 span{font-size:11px;font-weight:700;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.sch{display:flex;align-items:baseline;gap:8px;margin:2px 0 2px}
+.sch b{font-family:var(--num);font-weight:800;font-size:22px}
+.sch small{font-size:11px;color:var(--sub)}
+.sch i{font-style:normal;font-size:12px;font-weight:700;color:#A8551A}
 .sv .p{flex:none;width:96px;font-family:var(--num);font-weight:800;font-size:20px;line-height:1.2}
 .sv .p small{display:block;font-family:var(--body);font-weight:500;font-size:10px;color:var(--sub)}
 .sv .t{flex:1;min-width:0}
@@ -634,6 +643,15 @@ function saleWhen(x) { var L = saleLast(x), tom = saleTom(); if (L === SDAY) ret
 // 種類の札（名前から種類が分かるときは出さない）
 function saleCat(x) { var k = String(x[0] || ''), n = hira(saleName(x)), ks = k.split('・'); return !k || ks.some(function (a) { return n.indexOf(hira(a)) >= 0; }) ? '' : '<small class="scat">' + esc(k) + '</small>'; }
 function saleName(x) { var n = String(x[1]).replace(/^\S*産\S*\s+/, '').replace(/[（(][^）)]*[）)]/g, '').trim(); return MEATK[x[0]] && !mkind(n) && !/和牛|ポーク|若鶏/.test(n) ? x[0] + ' ' + n : n; }
+// お買い得の品で作る料理から 3品（日替わり）
+function salePick3(o) {
+  var made = {}; S.hist.forEach(function (h) { made[h.id] = (made[h.id] || 0) + 1; });
+  var pool = o.rs.filter(function (r) { return !/離乳食|あたため|の具$|ソース$/.test(r.n) && r.ty !== 5 && r.ty !== 6; });
+  var sc = function (r) { return (r.ty === 1 ? 4 : r.ty === 4 ? 3 : r.ty === 3 ? 1 : 0) + (made[r.i] ? 2 : 0) + (r.t && r.t <= 20 ? 1 : 0); };
+  var top = pool.slice().sort(function (a, b) { return sc(b) - sc(a) || (b.m || 0) - (a.m || 0); }).slice(0, 9);
+  if (top.length <= 3) return top; var st = (dayNum() * 3) % top.length, out = [];
+  for (var i = 0; i < 3; i++) out.push(top[(st + i) % top.length]); return out;
+}
 function saleTop() { if (STOP) return STOP; var m = new Map(); R.forEach(function (r) { if (r.c) return; r.main.forEach(function (k) { if (!SALE[SALEP[k] || k]) return; var x = saleFit(k, rawFull(r, k)); if (!x) return; var o = m.get(x); if (!o) m.set(x, o = { x: x, k: k, rs: [], last: saleLast(x) }); o.rs.push(r); }); }); var pr = function (o) { var c = KINFO[o.k] ? KINFO[o.k].c : ''; return c === '肉' ? 0 : c === '魚' ? 1 : c === '野菜' || c === 'きのこ' ? 2 : 3; }; STOP = Array.from(m.values()).sort(function (a, b) { return (a.last < b.last ? -1 : a.last > b.last ? 1 : 0) || pr(a) - pr(b) || b.rs.length - a.rs.length; }); return STOP; }
 function saleOf(k, raw) { var x = saleFit(k, raw || ''); return x ? saleWhen(x) + '安い ' + x[2] + '円' + (x[3] ? '（' + x[3] + '）' : '') + ' ' + saleName(x) : ''; }
 function saleKey(r) { if (!r._miss) return ''; if (r._skFor === r._miss) return r._sk; var k = ''; for (var i = 0; i < r._miss.length && !k; i++) if (saleFit(r._miss[i], rawFull(r, r._miss[i]))) k = r._miss[i]; r._skFor = r._miss; r._sk = k; return k; }
@@ -1272,7 +1290,9 @@ function cats() {
 function gachaPick() { var pool = R.filter(function (r) { return !r.c && (!r.ty || r.ty === 1 || r.ty === 4) && r.main.length >= 2 && r.no != null && !madeToday(r.i) && !/離乳食|の具$|ソース$|あたため/.test(r.n); }), out = []; while (out.length < 3 && pool.length) { var i = Math.floor(Math.random() * pool.length); out.push(pool[i].i); pool.splice(i, 1); } return out; }
 V.cat = {
   html: function (ent) { return head(esc(ent.p.title || '')) + '<div class="body"><div class="rows"></div>' + (ent.p.ids ? '<div class="tail"><button class="go soft tap" data-act="gacha2">もう一回 えらぶ</button></div>' : '') + '</div>' + askBar(true); },
-  init: function (ent) { var l = V.cat.list(ent), box = ent.el.querySelector('.rows'); if (l.length) rowsInto(box, l); else box.innerHTML = '<div class="emp">いまは 見つかりませんでした</div>'; },
+  init: function (ent) { var l = V.cat.list(ent), box = ent.el.querySelector('.rows'), so = ent.p.sk ? saleTop().filter(function (x) { return x.x[1] === ent.p.sk; })[0] : null;
+    if (so) { box.insertAdjacentHTML('beforebegin', '<div class="sch"><b>' + so.x[2] + '円</b><small>' + esc(so.x[3] || '') + '</small><i>' + saleWhen(so.x) + '</i></div>'); var p3 = salePick3(so), in3 = {}; p3.forEach(function (r) { in3[r.i] = 1; }); l = p3.concat(l.filter(function (r) { return !in3[r.i]; })); if (l.length) { rowsInto(box, l, null, function (L, i) { return i === 0 && p3.length ? 'まずは この' + p3.length + '品' : i === p3.length && i > 0 ? 'ほかの料理' : ''; }); return; } }
+    if (l.length) rowsInto(box, l); else box.innerHTML = '<div class="emp">いまは 見つかりませんでした</div>'; },
   resume: function (ent) { marks(ent.el); },
   list: function (ent) {
     var p = ent.p;
@@ -1286,7 +1306,7 @@ V.sale = {
   html: function () {
     buildSale(); var top = SALEON ? saleTop() : [], tom = saleTom();
     if (!top.length) return head('お買い得') + '<div class="body"><div class="emp">いまは チラシの情報が ありません</div></div>';
-    return head(tom ? 'あしたの お買い得' : 'きょうの お買い得') + '<div class="body"><p class="svh">' + esc(D.sale.store) + 'のチラシから（税抜）。お店は ' + hourTxt(D.sale.open || '10:00') + '〜' + hourTxt(D.sale.close || '22:00') + (tom ? '。きょうは閉店したので、あしたの値段です' : '') + '</p><div class="sv">' + top.map(function (o, i) { return '<button class="tap" data-act="salek" data-i="' + i + '"><span class="p">' + o.x[2] + '円<small>' + esc(o.x[3] || '') + '</small></span><span class="t"><b>' + saleCat(o.x) + esc(saleName(o.x)) + '</b><i>' + saleWhen(o.x) + '</i></span><span class="c">料理 ' + o.rs.length + '品 ›</span></button>'; }).join('') + '</div><p class="svh">値段はチラシの写真から読み取ったものです。お店の表示を たしかめてね</p></div>';
+    return head(tom ? 'あしたの お買い得' : 'きょうの お買い得') + '<div class="body"><p class="svh">' + esc(D.sale.store) + 'のチラシから（税抜）。お店は ' + hourTxt(D.sale.open || '10:00') + '〜' + hourTxt(D.sale.close || '22:00') + (tom ? '。きょうは閉店したので、あしたの値段です' : '') + '</p><div class="sv">' + top.map(function (o, i) { var p3 = salePick3(o); return '<div class="svi"><button class="tap" data-act="salek" data-i="' + i + '"><span class="p">' + o.x[2] + '円<small>' + esc(o.x[3] || '') + '</small></span><span class="t"><b>' + saleCat(o.x) + esc(saleName(o.x)) + '</b><i>' + saleWhen(o.x) + '</i></span><span class="c">料理 ' + o.rs.length + '品 ›</span></button>' + (p3.length ? '<div class="sr3">' + p3.map(function (r) { return '<button class="tap" data-act="rec" data-id="' + r.i + '"><img alt="" loading="lazy" src="' + PHOTO + r.i + '.jpg" onerror="this.style.visibility=\'hidden\'"><span>' + esc(shortName(r, 16)) + '</span></button>'; }).join('') + '</div>' : '') + '</div>'; }).join('') + '</div><p class="svh">値段はチラシの写真から読み取ったものです。お店の表示を たしかめてね</p></div>';
   }
 };
 V.list = {
