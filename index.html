@@ -533,7 +533,7 @@ function keep() { if (!keepT) keepT = setTimeout(keepNow, 400); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && keepT) keepNow(); });
 window.addEventListener('pagehide', function () { if (keepT) keepNow(); });
 var D = null, R = [], BYID = {}, KEYS = [], KINFO = {}, PH = [], SALE = {}, SALEON = false;
-var APPV = '1207-0551', PHV = '';   // アプリの版（公開の日時）と 端末の写真の版
+var APPV = '1207-1646', PHV = '';   // アプリの版（公開の日時）と 端末の写真の版
 var PHOTO = 'https://healsio.s3.ap-northeast-1.amazonaws.com/recipe-photo/jp/recipe/photo/';
 var PAGE = 'https://cocoroplus.jp.sharp/kitchen/recipe/hotcook/KN-HW16G/';
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -881,9 +881,13 @@ function kidDaily(d) {
   return KHL[i % KHL.length];
 }
 function kidRareDay(d) { var n = kDayN(d); return ((n * 37) % 10 + 10) % 10 === 7 ? KRA[Math.floor(n / 10) % KRA.length] : ''; }
+// 新しいメニューが この端末に入ってからの日数（入った日＝0。古い記録で got が無ければ 公開の日から）
+function newsAge() { if (!S.news || !S.news.ids || !S.news.ids.length) return 99; return daysAgo(S.news.got || String(S.news.date).slice(0, 10)); }
 function kidLines() {
   var d = new Date(), h = d.getHours(), wd = d.getDay(), L = [], td = madeOn(ymd()), yd = madeOn(dayAdd(-1)), ke = kidEvent(d), ka = kAgeLine(d), kd = kidDaily(d), kr = kidRareDay(d), wx = kWxLine(kWx());
   var add = function (x) { if (x && L.indexOf(x) < 0) L.push(x); };
+  var nn = newsAge() <= 1 && S.news && S.news.ids ? S.news.ids.filter(function (i) { return BYID[i]; }).length : 0;
+  if (nn) add("★あたらしい メニューが<br>" + nn + "つ ふえたよ！");
   if (td.length) add(kMadeLine(td[td.length - 1], true));
   add(ke); add(ka); add(kr); add(kd);
   if (!td.length && yd.length) add(kMadeLine(yd[yd.length - 1], false));
@@ -991,7 +995,7 @@ V.home = {
       var nw = S.news && S.news.ids ? S.news.ids.map(function (i) { return BYID[i]; }).filter(Boolean) : [];
       var tx2 = '<em>' + (nw.length ? '<u>新しいメニューが ' + nw.length + 'つ</u> 入りました　' + nw.slice(0, 8).map(function (r) { return esc(r.n); }).join('　・　')
         : 'メニューは ぜんぶで <u>' + R.length + '品</u>　・　新しいメニューが入ったら、ここで おしらせします') + '</em>';
-      if (nw.length && daysAgo(String(S.news.date).slice(0, 10)) <= 14) tk = '<button class="tick" data-act="news"><b>' + md(D.built) + ' 更新</b><div><span>' + tx2 + tx2 + '</span></div></button>';
+      if (nw.length && newsAge() <= 2) tk = '<button class="tick" data-act="news"><b>' + md(D.built) + ' 更新</b><div><span>' + tx2 + tx2 + '</span></div></button>';
     }
     haveRoll(); var hv = haveFresh() ? esc(S.have.slice(0, 2).join('・')) + (S.have.length > 2 ? ' ほか' : '') : '家にあるもので';
     return '<div class="body">' + card + '<div class="ent">' +
@@ -1602,7 +1606,7 @@ function bg() {
     var p = Promise.resolve();
     if (v.h !== D.h) p = kvGet('key').then(function (key) { return fetch('data.bin', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (b) { return openData(b, key).catch(function () { throw new Error('key'); }); }); }).then(function (txt) {
       var nd = JSON.parse(txt), old = BYID, ids = nd.r.filter(function (r) { return !old[r.i]; }).map(function (r) { return r.i; });
-      if (ids.length && ids.length < nd.r.length / 2) { S.news = { date: nd.built, ids: ids }; keep(); }
+      if (ids.length && ids.length < nd.r.length / 2) { S.news = { date: nd.built, got: ymd(), ids: ids }; keep(); }
       return kvSet('data', txt).then(function () { PEND = txt; if (stack.length === 1 && !sheet && !cropEl) V.home.resume(stack[0]); });
     });
     return p.then(function () { return syncPhotos(v.ph); });
