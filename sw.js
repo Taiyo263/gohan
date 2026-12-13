@@ -14,7 +14,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin === location.origin) {
-    if (/\.(bin|ver)$/.test(u.pathname) || u.pathname.indexOf('/_dev/') >= 0) return;   // 索引と写真は、アプリが自分で取りに行く
+    if (/\.(bin|ver)$/.test(u.pathname) || u.pathname.indexOf('/_dev/') >= 0 || u.searchParams.has('fresh')) return;   // 索引と写真、新しい版の本体（?fresh=）は、アプリが自分で取りに行く
     const page = r.mode === 'navigate' || /\/(index\.html)?$/.test(u.pathname);
     const key = page ? 'index.html' : r;
     e.respondWith(caches.open(SHELL).then((c) => c.match(key, { ignoreSearch: true }).then((hit) => {

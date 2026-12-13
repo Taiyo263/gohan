@@ -239,6 +239,12 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .s-lock .ins small{display:block;color:var(--sub);font-size:12px}
 .toast{position:absolute;left:50%;top:calc(var(--st) + 14px);transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:14px;font-weight:700;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
+.upd{position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(43,43,51,.45)}
+.upd .box{background:var(--bg);border-radius:20px;padding:24px 20px 14px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center}
+.upd b{display:block;font-family:var(--maru);font-weight:700;font-size:18px;margin-bottom:10px}
+.upd p{margin:0 0 18px;font-size:14px;line-height:1.75;color:var(--sub)}
+.upd .go{display:block;width:100%;border:0;border-radius:14px;padding:15px;background:var(--y);color:var(--ink);font-family:var(--maru);font-weight:700;font-size:16px}
+.upd .later{display:block;width:100%;border:0;background:none;padding:12px;margin-top:4px;color:var(--sub);font-size:14px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.scr,.sheet,.dim{transition:none}.tick span{animation:none;padding-left:14px}}
 [hidden]{display:none!important}
 .r .xs{display:block;margin-top:3px;font-size:12px;color:#8A8A94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -547,7 +553,8 @@ function keep() { if (!keepT) keepT = setTimeout(keepNow, 400); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && keepT) keepNow(); });
 window.addEventListener('pagehide', function () { if (keepT) keepNow(); });
 var D = null, R = [], BYID = {}, KEYS = [], KINFO = {}, PH = [], SALE = {}, SALEON = false;
-var APPV = '1214-0649', PHV = '';   // アプリの版（公開の日時）と 端末の写真の版
+var APPV = '1214-0716', PHV = '';
+var APPH = 'f0660f24a515', UPD = '', UPDL = 0, UPDT = 0;   // 本体の版（pack.js が index.html の中身から入れる）／公開先にある新しい版／「あとで」を押した時刻／最後に版を見た時刻   // アプリの版（公開の日時）と 端末の写真の版
 var PHOTO = 'https://healsio.s3.ap-northeast-1.amazonaws.com/recipe-photo/jp/recipe/photo/';
 var PAGE = 'https://cocoroplus.jp.sharp/kitchen/recipe/hotcook/KN-HW16G/', PAGE_HS = 'https://cocoroplus.jp.sharp/kitchen/recipe/healsio/AX-RS1C/', HASHS = false;
 function pageOf(r) { return (r && r.d ? PAGE_HS : PAGE) + (r ? r.i : ''); }
@@ -765,6 +772,10 @@ function openSheet(html) {
 }
 function closeSheetDom() { var w = sheet; sheet = null; VO = null; w.style.pointerEvents = 'none'; w.classList.remove('on'); setTimeout(function () { w.remove(); }, 230); var t = topEl(); if (V[t.name].resume) V[t.name].resume(t); }
 var toastT = 0;
+// 新しい版のお知らせ：トップ画面にいるときだけ出す。「あとで」なら3時間は出さない
+function updShow() { if (!UPD || UPD === APPH || document.querySelector('.upd') || sheet || !topEl() || topEl().name !== 'home' || Date.now() - UPDL < 3 * 3600000) return; var w = document.createElement('div'); w.className = 'upd'; w.innerHTML = '<div class="box"><b>新しい版が できたよ</b><p>アプリを 新しくしてね。<br>下のボタンを押すと すぐ 入れかわります</p><button class="go tap" data-act="updgo">いま 新しくする</button><button class="later tap" data-act="updlater">あとで</button></div>'; app.appendChild(w); }
+function updCheck(v) { UPDT = Date.now(); if (v && v.a && APPH.indexOf('__') !== 0 && v.a !== APPH) { UPD = v.a; updShow(); } }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible' || APPH.indexOf('__') === 0) return; if (Date.now() - UPDT > 30 * 60000) fetch('data.ver', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(updCheck).catch(function () {}); else updShow(); });   // 閉じずに裏に残ったアプリも、戻ってきたときに見る
 function toast(m) { var t = document.querySelector('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; app.appendChild(t); } t.textContent = m; t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1800); }
 
 /* ---------- 部品 ---------- */
@@ -1040,7 +1051,7 @@ V.home = {
     if (made.length && tb.length) rowsInto(box.querySelector('[data-l=tb]'), tb);
     if (seen.length) rowsInto(box.querySelector('[data-l=seen]'), seen);
   },
-  resume: function (ent) { if (PEND) { var t = PEND; PEND = null; try { setData(t); } catch (e) {} } paintHome(); }
+  resume: function (ent) { if (PEND) { var t = PEND; PEND = null; try { setData(t); } catch (e) {} } paintHome(); updShow(); }
 };
 
 /* ---------- 食材をえらぶ ---------- */
@@ -1415,6 +1426,14 @@ function closeCrop() { if (cropEl) { cropEl.remove(); cropEl = null; } if (topEl
 var ACT = {
   back: function () { back(); },
   close: function () { back(); },
+  updgo: function (t) {   // 新しい本体を取って、端末の保存を入れかえてから開き直す（公開先の古い写しをつかまないよう、版の印を付けて取る）
+    t.textContent = 'いれかえ中…'; t.disabled = true;
+    fetch('index.html?fresh=' + encodeURIComponent(UPD), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.text(); }).then(function (txt) {
+      if (txt.indexOf("var APPH = '" + UPD + "'") < 0) throw new Error('old');
+      return (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('hc-shell-') === 0; }).map(function (k) { return caches.open(k).then(function (c) { return c.put('index.html', new Response(txt, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); }); })); }) : Promise.resolve()).then(function () { location.reload(); });
+    }).catch(function (e) { t.disabled = false; t.textContent = 'いま 新しくする'; toast(e && e.message === 'old' ? 'まだ 準備中みたい。少しあとで もう一度' : '電波のある所で もう一度 押してね'); });
+  },
+  updlater: function () { UPDL = Date.now(); var w = document.querySelector('.upd'); if (w) w.remove(); },
   mode: function () { go('pick', {}); },
   htab: function (t) { var to = t.getAttribute('data-t'); if (to === HT) return; if (to === 'home') { back(); return; } var was = HT; HT = to; if (was === 'home') mark(false); paintHome(); },
   cat: function (t) { var c = cats()[+t.getAttribute('data-i')]; if (c) go('cat', { cn: c.n, title: c.n }); },
@@ -1636,6 +1655,7 @@ function bg() {
   if (voOn()) setTimeout(function () { voFlush().then(function () { if (sheet && VO) voPaint(); }); }, 5000);   // 前に送れなかった「つたえる」を送り直す
   fetch('data.ver', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); }).then(function (v) {
     if (!v) return;
+    updCheck(v);
     var p = Promise.resolve();
     if (v.h !== D.h) p = kvGet('key').then(function (key) { return fetch('data.bin', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (b) { return openData(b, key).catch(function () { throw new Error('key'); }); }); }).then(function (txt) {
       var nd = JSON.parse(txt), old = BYID, ids = nd.r.filter(function (r) { return !old[r.i]; }).map(function (r) { return r.i; });
