@@ -1277,8 +1277,8 @@ function keep() { if (!keepT) keepT = setTimeout(keepNow, 400); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && keepT) keepNow(); });
 window.addEventListener('pagehide', function () { if (keepT) keepNow(); });
 var D = null, R = [], BYID = {}, KEYS = [], KINFO = {}, PH = [], SALE = {}, SALEON = false;
-var APPV = '1215-1952', PHV = '';
-var APPH = '87f9ead21c40', UPD = '', UPDL = 0, UPDT = 0;   // 本体の版（pack.js が index.html の中身から入れる）／公開先にある新しい版／「あとで」を押した時刻／最後に版を見た時刻   // アプリの版（公開の日時）と 端末の写真の版
+var APPV = '1215-2107', PHV = '';
+var APPH = 'c3abb80a6720', UPD = '', UPDL = 0, UPDT = 0;   // 本体の版（pack.js が index.html の中身から入れる）／公開先にある新しい版／「あとで」を押した時刻／最後に版を見た時刻   // アプリの版（公開の日時）と 端末の写真の版
 var PHOTO = 'https://healsio.s3.ap-northeast-1.amazonaws.com/recipe-photo/jp/recipe/photo/';
 var PAGE = 'https://cocoroplus.jp.sharp/kitchen/recipe/hotcook/KN-HW16G/', PAGE_HS = 'https://cocoroplus.jp.sharp/kitchen/recipe/healsio/AX-RS1C/', HASHS = false;
 function pageOf(r) { return (r && r.d ? PAGE_HS : PAGE) + (r ? r.i : ''); }
@@ -3483,7 +3483,10 @@ function konMakeIdeas(p,shop,before,probe=false) {
         for(const rows of state){
           const main={date,meal,rows,items:first};
           cells.push(main);
-          if(pair)cells.push({date,meal,rows,main,seconds});
+          if(pair){
+            main.side={date,meal,rows,main,seconds};
+            cells.push(main.side);
+          }
         }
       }
       const foodKey=(date,r)=>r.ty===1&&konPlanProfile(r).mainFood&&date+'/'+konPlanProfile(r).mainFood;
@@ -3549,6 +3552,56 @@ function konMakeIdeas(p,shop,before,probe=false) {
       }
       if(dinnerCapacity()<goal*dinnersCount){shortage='pair';return null;}
 
+      // ヘルシオを主菜に使える回数と、副菜に使える回数を足して残りの夕食数と比べる。
+      function enoughDinners(available,requiredOptions){
+        const mainsByFood=new Map(),sideNames=new Set();
+        let required=0;
+        for(const {cell,items} of available){
+          if(cell.meal!=='dinner'||cell.main?.choice.d)continue;
+          required++;
+          for(const r of items){
+            if(cell.main){sideNames.add(konDishKey(r));continue;}
+            if(!r.d)continue;
+            const key=konPlanProfile(r).mainFood||konDishKey(r);
+            if(!mainsByFood.has(key))mainsByFood.set(key,{names:new Set(),days:new Set()});
+            const g=mainsByFood.get(key);
+            g.names.add(konDishKey(r));g.days.add(cell.date);
+          }
+        }
+        const pending=new Set(sideNames);
+        let capacity=sideNames.size;
+        for(const g of mainsByFood.values())capacity+=Math.min(g.names.size,g.days.size);
+        if(capacity>required)return true;
+        for(const {cell,items} of available)if(cell.meal==='dinner'&&!cell.main){
+          for(const a of items)if(!a.d)for(const b of cell.side.seconds.get(a)){
+            const key=konDishKey(b);
+            if(!taken.has(key)&&!sideNames.has(key)){
+              sideNames.add(key);
+              if(++capacity>required)return true;
+            }
+          }
+        }
+        if(capacity<required)return false;
+        for(const {cell,items} of available)if(cell.meal==='dinner'&&!cell.main){
+          for(const r of items)if(r.d){
+            const k=konPlanProfile(r).mainFood||konDishKey(r),g=mainsByFood.get(k);
+            const keys=[];
+            if(g.names.size<=g.days.size)keys.push('dish/'+konDishKey(r));
+            if(g.days.size<=g.names.size)keys.push(cell.date+'/'+k);
+            for(const key of keys){
+              if(!requiredOptions.has(key))requiredOptions.set(key,[]);
+              requiredOptions.get(key).push({cell,r});
+            }
+          }
+        }
+        // 上限ぴったりなら全副菜が必要。主菜で埋まる日・材料との衝突も除く。
+        for(const {cell,items} of available)if(cell.meal==='dinner'&&!cell.main){
+          for(const a of items)if(!a.d&&!requiredOptions.has(foodKey(cell.date,a))){
+            for(const b of cell.side.seconds.get(a))pending.add(konDishKey(b));
+          }
+        }
+        return [...sideNames].every(name=>pending.has(name));
+      }
       function solve(left){
         if(--budget<0)return false;
         if(!left.length){
@@ -3580,6 +3633,9 @@ function konMakeIdeas(p,shop,before,probe=false) {
         }
         let forced;
         if(!repeatable){
+          const dinners=new Map();
+          if(!enoughDinners(available,dinners))return false;
+          for(const options of dinners.values())if(!forced||options.length<forced.length)forced=options;
           let capacity=0;
           for(const g of groups.values())capacity+=Math.min(g.names.size,g.days.size);
           if(capacity<need){
