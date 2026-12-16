@@ -1186,7 +1186,7 @@ h2 a u{text-decoration:none;border-bottom:2px solid var(--y)}
 .kon-shopping .kon-cond{flex-wrap:wrap;white-space:normal}
 .kon-shopping .kon-tonight .kon-word{display:inline-block;max-width:100%;white-space:normal;vertical-align:top}
 .kon-shopping .kon-buy-qty{word-break:keep-all;overflow-wrap:anywhere}
-.kon-shopping .kon-shop-choice-actions{display:flex;justify-content:flex-end;margin:-2px 0 6px}.kon-tonight-prev{margin:0 0 8px;padding:8px 10px;background:var(--soft);border-radius:12px;font-size:14px}.kon-tonight-prev summary{min-height:44px;display:flex;align-items:center;font:700 14px/20px var(--maru)}.kon-tonight-prev p{margin:0 0 4px}.kon-tonight-prev button{text-align:left;display:block;width:100%;min-height:44px;font-size:14px;text-decoration:underline}.kon-shopping .kon-shop-choice-actions button{font-size:14px;padding:0 12px}
+.kon-shopping .kon-shop-choice-actions{display:flex;justify-content:flex-end;margin:0 0 6px}.kon-tonight-prev{margin:0 0 8px;padding:8px 10px;background:var(--soft);border-radius:12px;font-size:14px}.kon-tonight-prev summary{min-height:44px;display:flex;align-items:center;font:700 14px/20px var(--maru)}.kon-tonight-prev p{margin:0 0 4px}.kon-tonight-prev button{text-align:left;display:block;width:100%;min-height:44px;font-size:14px;text-decoration:underline}.kon-shopping .kon-shop-choice-actions button{font-size:14px;padding:0 12px}
 .kon-shopping .kon-shop-choice-actions button{min-height:44px;white-space:nowrap;border-radius:22px;background:var(--soft)}
 .kon-shopping .kon-shop-choice-actions button[aria-pressed=true]{background:#E5F3EA;color:#225637;border-color:#43865F}
 .kon-shopping .kon-shop-choice-actions button[aria-pressed=true]:before{content:"✓ ";font-weight:700}
@@ -1277,8 +1277,8 @@ function keep() { if (!keepT) keepT = setTimeout(keepNow, 400); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && keepT) keepNow(); });
 window.addEventListener('pagehide', function () { if (keepT) keepNow(); });
 var D = null, R = [], BYID = {}, KEYS = [], KINFO = {}, PH = [], SALE = {}, SALEON = false;
-var APPV = '1215-2107', PHV = '';
-var APPH = 'c3abb80a6720', UPD = '', UPDL = 0, UPDT = 0;   // 本体の版（pack.js が index.html の中身から入れる）／公開先にある新しい版／「あとで」を押した時刻／最後に版を見た時刻   // アプリの版（公開の日時）と 端末の写真の版
+var APPV = '1216-1358', PHV = '';
+var APPH = '64a3883ca09f', UPD = '', UPDL = 0, UPDT = 0;   // 本体の版（pack.js が index.html の中身から入れる）／公開先にある新しい版／「あとで」を押した時刻／最後に版を見た時刻   // アプリの版（公開の日時）と 端末の写真の版
 var PHOTO = 'https://healsio.s3.ap-northeast-1.amazonaws.com/recipe-photo/jp/recipe/photo/';
 var PAGE = 'https://cocoroplus.jp.sharp/kitchen/recipe/hotcook/KN-HW16G/', PAGE_HS = 'https://cocoroplus.jp.sharp/kitchen/recipe/healsio/AX-RS1C/', HASHS = false;
 function pageOf(r) { return (r && r.d ? PAGE_HS : PAGE) + (r ? r.i : ''); }
@@ -1493,13 +1493,54 @@ var LG = (function () {
 window.addEventListener('error', function (e) { LG.add('e', (e && e.message ? e.message : 'error') + (e && e.lineno ? ' @' + e.lineno : '')); });
 window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; LG.add('e', 'promise ' + (r && r.message ? r.message : String(r))); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { LG.add('h', topEl() ? topEl().name : ''); LG.flush(true); } else LG.add('s', topEl() ? topEl().name : ''); });
-function lgP(name, p) { p = p || {}; return name + (p.id ? ':' + p.id : p.title ? ':' + p.title : p.tab ? ':' + p.tab : p.cn ? ':' + p.cn : ''); }
+function lgP(name, p) {
+  p = p || {};
+  if (name === 'konShop') return name + (KON.batches[p.id]?.shop ? ':' + KON.batches[p.id].shop : '');
+  if (name.startsWith('kon') || p.kon) return name + (/^R\d+$/.test(p.id) ? ':' + p.id : '');
+  return name + (p.id ? ':' + p.id : p.title ? ':' + p.title : p.tab ? ':' + p.tab : p.cn ? ':' + p.cn : '');
+}
+// 食材名を送らず、辞書番号（辞書外は品のIDから計算した固定番号）で区別する。
+function lgItem(id) {
+  var i = KEYS.indexOf(id), h = 2166136261;
+  if (i >= 0) return 'K' + i;
+  for (var j = 0; j < id.length; j++) h = Math.imul(h ^ id.charCodeAt(j), 16777619);
+  return 'I' + (h >>> 0);
+}
+function lgSlot(s) {
+  return [s.date, s.meal, s.dev, s.id].filter(x => /^(?:\d{4}-\d\d-\d\d|lunch|dinner|[01]|R\d+)$/.test(x)).join('/');
+}
+function lgKon(ac, t) {
+  try {
+    var ent = topEl(), p = ent.p, d = t.dataset, v = d.value, edit = sheet?.konEdit;
+    var val = lgSlot(d);
+    if (ac === 'konShow' || ac === 'konAuto' || ac === 'konAgain') {
+      var pref = p.prefs || p, days = konDaily(pref).map(m => ({lunch:'L',dinner:'D',both:'B'}[m] || '-')).join('');
+      var mask = Object.keys(KON_EXCLUDE).reduce((n,k,i) => pref.exclude.includes(k) ? n + 2 ** i : n, 0);
+      val = [p.prefs ? p.shop : dayAdd(pref.shop), pref.people, pref.days, days, pref.limit,
+        [pref.heavy, pref.young, pref.spicy].map(x => +!!x).join(''), mask, pref.have.length].join('/');
+    } else if (/^kon(Choose|PickIdea|JumpIdea|Idea)$/.test(ac)) val = String(1 + Number(v ?? ent.index));
+    else if (ac === 'konDayMeal') val = addDay(dayAdd(p.shop), +d.day) + '/' + val;
+    else if (ac === 'konExclude') val = String(Object.keys(KON_EXCLUDE).indexOf(v));
+    else if (ac === 'konYoung' || ac === 'konSpice') val = String(+(ac === 'konYoung' ? !p.young : !p.spicy));
+    else if (ac === 'konHaveToggle' || ac === 'konCarryToggle') val = lgItem(d.k) + '/' + (+!p.have.includes(d.k));
+    else if (ac === 'konBought' || ac === 'konShopChoice') val = lgItem(d.item) + '/' + (t.getAttribute('aria-pressed') === 'true' ? 'off' : ac === 'konBought' ? 'buy' : 'home');
+    else if (ac === 'konShop') val = KON.batches[d.batch]?.shop;
+    else if (edit && /^(konReplace|konApply|konClearSlot|konCancelEdit)$/.test(ac)) {
+      var next = d.id || edit.next;
+      val = lgSlot(edit.slot) + (/^R\d+$/.test(next) ? '>' + next : '');
+    } else if (ac === 'konSwap') val = lgSlot(edit.slot) + '>' + lgSlot(edit.swaps[+v][0]);
+    else if (ac === 'konShiftOk') val += '>' + sheet.pick + '/' + (+!!sheet.slide);
+    else if (/^(?:-?\d{1,3}|lunch|dinner|both|list|table|official|convert)$/.test(v)) val += (val ? '/' : '') + v;
+    var suffix = '@' + ent.name + (sheet ? '+sheet' : '');
+    LG.add('a', ac + (val ? ':' + String(val).slice(0, 79 - ac.length - suffix.length) : '') + suffix);
+  } catch (e) {}
+}
 /* ---------- 画面の出し入れ ---------- */
 var stack = [], sheet = null, uiBack = false, V = {}, PEND = null, HT = 'home';
 function topEl() { return stack[stack.length - 1]; }
 function go(name, p, quiet) {
   var el = document.createElement('section'); el.className = 'scr s-' + name;
-  var ent = { name: name, p: p || {}, el: el }; var prev = topEl(); lgQC(); if (name.indexOf('kon') !== 0 && !ent.p.kon) LG.add('g', lgP(name, p) + (quiet ? ' (もどし)' : ''));
+  var ent = { name: name, p: p || {}, el: el }; var prev = topEl(); lgQC(); try { LG.add('g', lgP(name, p) + (quiet ? ' (もどし)' : '')); } catch (e) {}
   el.innerHTML = V[name].html(ent); app.appendChild(el); stack.push(ent);
   if (V[name].init) V[name].init(ent);
   mark(!prev);
@@ -1510,7 +1551,7 @@ function go(name, p, quiet) {
   saveRoute();
 }
 function pop(anim) {
-  var cur = stack.pop(), prev = topEl(); lgQC(); if (cur.name.indexOf('kon') !== 0 && prev.name.indexOf('kon') !== 0 && !cur.p.kon) LG.add('b', cur.name + '>' + prev.name); prev.el.classList.remove('off'); if (cur.name === 'rec') wake(false);
+  var cur = stack.pop(), prev = topEl(); lgQC(); try { LG.add('b', cur.name + '>' + prev.name); } catch (e) {} prev.el.classList.remove('off'); if (cur.name === 'rec') wake(false);
   if (cur.name === 'results' && prev.name === 'pick') prev._lf = { fm: cur.p.fm && !cur.p.fa ? 1 : 0, fq: cur.p.fq, fr: cur.p.fr, t: Date.now() };   // 食材を変えても しぼりこみは そのまま
   if (V[prev.name].resume) V[prev.name].resume(prev);
   if (anim) { cur.el.classList.add('from-r'); prev.el.classList.remove('to-l'); setTimeout(function () { cur.el.remove(); }, 230); }
@@ -1549,6 +1590,7 @@ function closeSheetDom() {
 var toastT = 0;
 // 新しい版のお知らせ：トップ画面にいるときだけ出す。「あとで」なら3時間は出さない
 function updShow() { if (!UPD || UPD === APPH || document.querySelector('.upd') || sheet || !topEl() || topEl().name !== 'home' || Date.now() - UPDL < 3 * 3600000) return; var w = document.createElement('div'); w.className = 'upd'; w.innerHTML = '<div class="box"><b>新しい版が できたよ</b><p>アプリを 新しくしてね。<br>下のボタンを押すと すぐ 入れかわります</p><button class="go tap" data-act="updgo">いま 新しくする</button><button class="later tap" data-act="updlater">あとで</button></div>'; app.appendChild(w); }
+function updNews() { var at = 0, day = ''; try { at = +localStorage.getItem('hc.news') || 0; day = localStorage.getItem('hc.newsd') || ''; } catch (e) { return; } if (!at || Date.now() - at > 24 * 3600000 || day === ymd()) return; if (document.querySelector('.upd') || sheet || !topEl() || topEl().name !== 'home') return; try { localStorage.setItem('hc.newsd', ymd()); } catch (e) {} var w = document.createElement('div'); w.className = 'upd'; w.innerHTML = '<div class="box"><b>新しくなりました</b><p>「こんだて」のカレンダーから、<br>決めたあとの料理を<br>変えられるようになりました</p><button class="go tap" data-act="updlater">OK</button></div>'; app.appendChild(w); }
 function updCheck(v) { UPDT = Date.now(); if (v && v.a && APPH.indexOf('__') !== 0 && v.a !== APPH) { UPD = v.a; updShow(); } }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible' || APPH.indexOf('__') === 0) return; if (Date.now() - UPDT > 30 * 60000) fetch('data.ver', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(updCheck).catch(function () {}); else updShow(); });   // 閉じずに裏に残ったアプリも、戻ってきたときに見る
 function toast(m) {
@@ -2100,9 +2142,16 @@ function konList(dates, rows) {
     }).join('') : '<span class="kon-empty">―</span>') + '</section>';
   }).join('');
 }
+function konCanChange(s) {
+  return s && s.date>=ymd() && BYID[s.id] && KON.batches[s.batch] && !konDone(s);
+}
+function konCalendarRows(first) {
+  const last=addDay(first,6);
+  return KON.slots.filter(s=>s.date>=first&&s.date<=last&&BYID[s.id]);
+}
 function konCalendar(action='') {
   var first = dayAdd(konWeek * 7), dates = Array.from({ length: 7 }, function (_, i) { return addDay(first, i); });
-  var last = dates[6], rows = KON.slots.filter(function (s) { return s.date >= first && s.date <= last && BYID[s.id]; });
+  var last = dates[6], rows = konCalendarRows(first);
   var batches = Array.from(new Set(rows.map(function (s) { return s.batch; }))).filter(function (id) { return KON.batches[id]; });
   var list = KON.view === 'list', draft = KON.draft;
   var start = rows.length || draft ? konButton(draft ? 'konResume' : 'konStart', draft ? '手直しの続きから' : '献立をつくる', '', 'go tap') +
@@ -2114,6 +2163,7 @@ function konCalendar(action='') {
       return konButton('konShop', '買い物リスト' + (batches.length > 1 ? ' ' + konWord('(' + md(day) + '〜) ›') : ' ›'),
         konAttr('batch', id), 'kon-link tap' + (batches.length > 1 ? ' kon-shop-dated' : ''));
     }).join('') + '</div>' : '';
+  if (rows.some(konCanChange)) start+=konButton('konCalendarChange','予定を変える','','go soft tap');
   var content = rows.length ? (list ? konList(dates, rows) : konTable(dates, rows)) :
     '<div class="kon-calendar-empty"><p>この週の予定はありません</p>' + konButton('konStart', '献立をつくる', '', 'go tap') + '</div>';
   return '<div class="htop kon-calendar-title">こんだて' + action + '</div><div class="body kon-body kon-calendar">' +
@@ -4461,6 +4511,10 @@ function konReplacementCard(dishes,meta,materials,slow,detail,badges='') {
     '<span class="r01-arrow" aria-hidden="true">›</span>'+materials+(detail?'<span hidden>'+esc(detail)+'</span>':'');
 }
 function konChanges(r,slot,p,extended) {
+  if (p.beforeShopping) return '買い物リストが変わります'+
+    (konReplacementNote(r,slot)?'<br>'+konReplacementNote(r,slot):'')+
+    (!konReplacementFits(r,slot,p)?'<br>時間がかかります':'')+
+    (konReplacementOverlap(r,slot,p)?'<br>'+KD[+!!r.d]+'が重なります。順番に作ります。':'');
   var groceries=rows=>konGroceryRows(rows,p), checked=new Set(p.checked||[]);
   var rest=groceries(p.rows.filter(s=>!konConflicts(slot,[s])));
   var needs=konReplacementNeeds(r,slot,p), next=needs.next, old=slot.id?groceries([slot]):[];
@@ -4489,7 +4543,7 @@ function konCandidate(r,slot,p,extended,needs) {
     const meta=dvTag(r)+konWord((p.people>2?p.people+'人分・':'')+(konMinutes(r)?'約'+konMinutes(r)+'分':r.tt));
     const overlap=konReplacementOverlap(r,slot,p)?'<span class="r01-meta">'+KD[+!!r.d]+'が重なります。順番に作ります。</span>':'';
     const materials=konCandidateMaterials(n.extra.map(x=>x.label+' '+x.extra),n.shown,n.home);
-    return konButton('konReplace',konReplacementCard([r],meta+konReplacementTime(slot,[r]),materials,!konReplacementFits(r,slot,p),detail,overlap+badges),konAttr('id',r.i),'r01-card tap');
+    return konButton('konReplace',konReplacementCard([r],meta+konReplacementTime(slot,[r]),p.beforeShopping?'':materials,!konReplacementFits(r,slot,p),p.beforeShopping?'':detail,overlap+badges),konAttr('id',r.i),'r01-card tap');
   }
   return konRow(r,'konReplace',konAttr('id',r.i),konInfo(r,p.people)+'<br>'+konChanges(r,slot,p,extended),badges);
 }
@@ -4516,12 +4570,14 @@ function konSwaps(slot,context) {
   var notes=new Map();
   function ready(s){
     if (!konMealDish(BYID[s.id]) || !konFamilyFits(BYID[s.id],context)) return false;
+    if (context.beforeShopping) return true;
     const needs=konReplacementNeeds(BYID[s.id],s,context,available,checked);
     if (needs.extra.some(x=>!x.short)) return false;
     notes.set(s,needs);
     return true;
   }
   function noted(group){
+    if (context.beforeShopping) return group;
     group.choices=[...new Set(group.flatMap(s=>notes.get(s).check))];
     group.shown=[...new Set(group.flatMap(s=>notes.get(s).shown||notes.get(s).check))];
     group.home=group.flatMap(s=>notes.get(s).home);
@@ -4569,7 +4625,7 @@ function konSwaps(slot,context) {
   }
   return single.concat(pairs);
 }
-function konSwapHtml(slot,groups,exclude,check) {
+function konSwapHtml(slot,groups,exclude,check,beforeShopping) {
   // きょうの献立より長く、平日の目安（45分）も超える組には、時間がかかることを書く。
   var source=KON.slots.filter(s=>s.date===slot.date&&s.meal===slot.meal&&!konDone(s)&&BYID[s.id]);
   var base=Math.max(konCap(slot.date,{}),konTogether(source.map(s=>BYID[s.id])));
@@ -4585,7 +4641,7 @@ function konSwapHtml(slot,groups,exclude,check) {
     const detail=group.choices?.length?'用意する材料　'+group.choices.join('・'):'';
     const info=dishes.map(r=>KD[+!!r.d]+' ').join('、');
     const badges=dishes.length===1?konBadges(dishes[0],exclude):'';
-    const materials=konCandidateMaterials(group.shortages,group.shown||group.choices,group.home);
+    const materials=beforeShopping?'':konCandidateMaterials(group.shortages,group.shown||group.choices,group.home);
     return konButton('konSwap',konReplacementCard(dishes,meta+konReplacementTime(slot,dishes),materials,slow(group),detail,badges)+
       '<span class="r01-note">'+info+'</span>',konAttr('value',i),'r01-card kon-swap tap');
   }).join('');
@@ -4599,7 +4655,13 @@ function konReplacementSheet(slot, context) {
     return picks.map(x=>konCandidate(x.r,slot,context,x.level>choices.picks[1]?.level)).join('');
   }
   var options=current?'':candidates(choices.picks);
-  if (current&&context.today) {
+  if (current&&context.beforeShopping) {
+    title='<span>'+esc(current.n)+'</span>を変える';
+    const picks=candidates([...choices.picks,...choices.choicePicks||[],...choices.extraPicks||[]]);
+    options=(picks?'<h3 class="r01-head ready">別の料理に変えると買い物リストが変わります</h3>'+picks:'')+
+      (swaps.length?'<h3 class="r01-head swap">あとの日の献立と入れかえる</h3>'+konSwapHtml(slot,swaps,exclude,null,true):'');
+    if (!options) options='<p>代わりの料理が見つかりませんでした</p>';
+  } else if (current&&context.today) {
     title='<span>'+esc(current.n)+'</span>を変える';
     const stock=konReplacementStock(context), checked=new Set(context.checked||[]);
     const items=[...choices.picks,...choices.choicePicks||[],...choices.extraPicks||[]].map(x=>
@@ -4622,7 +4684,7 @@ function konReplacementSheet(slot, context) {
     if (choices.alternate?.length) options+='<details><summary>役わりのちがう料理も見る</summary>'+candidates(choices.alternate)+'</details>';
     const conditional=items.some(x=>x.needs.kind==='check'&&!x.needs.check.length);
     if (!ready&&!conditional&&!swap&&!pending) options+='<p>買ってある材料と家にある材料だけで作れる料理は見つかりませんでした</p>'+
-      konButton('konDefer','あしたに回す',konSlotAttrs(slot),'go soft tap')+konButton('konFindHome','家にあるもので さがす','','go soft tap');
+      konButton('konDefer',slot.date>ymd()?'翌日に回す':'あしたに回す',konSlotAttrs(slot),'go soft tap')+konButton('konFindHome','家にあるもので さがす','','go soft tap');
   } else if (current) {
     const groups=[choices.picks,choices.choicePicks||[],choices.extraPicks||[]];
     const headings=['買い足しなしで作れる料理','家にあるか確かめる料理','買い足しが要る料理'];
@@ -4645,7 +4707,7 @@ function konReplacementSheet(slot, context) {
   }
   var notice=context.assumed?'<p class="kon-muted">買い物リストの品は買ってある前提で出しています</p>':'';
   if (current&&context.today) {
-    openSheet('<div class="shb kon-sheet r01"><h3 class="r01-title">'+title+'</h3>'+
+    openSheet('<div class="shb kon-sheet r01">'+(context.calendar?'<p>'+konWord(mdw(slot.date))+' '+KM[slot.meal]+'</p>':'')+'<h3 class="r01-title">'+title+'</h3>'+
       (other?'<p class="r01-mate">1品だけ変える場合は、もう1品の「'+esc(other.n)+'」はそのまま</p>':'')+options+notice+'</div>');
   } else
   openSheet('<div class="shb kon-sheet"><h3>' + title + '</h3>'+notice+(other?'<div class="kon-partner">もう一品　'+konNameHtml(other,true)+'</div>':'')+'<p class="kon-muted">' + konWord(mdw(slot.date)) + ' ' + KM[slot.meal] + '・' + KD[slot.dev] + (current ? '・' + konNameHtml(current,true) : '') + '</p>' +
@@ -6279,7 +6341,8 @@ function konSeed() {
 function konOpenRecipe(slot) {
   if (!BYID[slot.id]) return;
   var planned = KON.slots.find(s => s.id === slot.id && konConflicts(slot,[s]));
-  var open = function () { go('rec', { id: slot.id, kon: planned || slot }); };
+  var calendar=topEl()?.name==='home'&&HT==='kon'&&!sheet;
+  var open = function () { go('rec', { id: slot.id, kon: planned || slot, calendar }); };
   if (sheet) { konNav = open; back(); } else open();
 }
 function konTodayAction(meal, change, date) {
@@ -6407,6 +6470,23 @@ function konSwapPairConfirmHtml(from, group, value) {
 }
 
 var KON_ACT = {
+  konCalendarChange: function(){
+    const rows=konCalendarRows(dayAdd(konWeek*7)).filter(konCanChange)
+      .sort((a,b)=>a.date.localeCompare(b.date)||(a.meal===b.meal?b.dev-a.dev:a.meal==='lunch'?-1:1));
+    if (!rows.length) { paintHome(); return; }
+    openSheet('<div class="shb kon-sheet"><h3>どの料理を変える？</h3>'+rows.map(s=>
+      konRow(BYID[s.id],'konCalendarSlot',konSlotAttrs(s),konWord(mdw(s.date))+' '+KM[s.meal],konSlotBadges(s))
+    ).join('')+'</div>',{rows});
+  },
+  konCalendarSlot: function(t){
+    const slot=konReadSlot(t), current=KON.slots.find(s=>konConflicts(slot,[s]));
+    if (!konCanChange(current)) { toast('この料理は変更できません'); return; }
+    const p=konTodayContext(slot), batch=KON.batches[current.batch];
+    p.calendar=true;
+    p.beforeShopping=!batch.checked?.length && !Object.values(batch.shopChoices||{}).includes('buy') && batch.shop>=ymd();
+    konNav=()=>konReplacementSheet(slot,p);
+    back();
+  },
   konAmount: function () {
     var ent = topEl(), temp = document.createElement('div');
     ent.p.official = !ent.p.official; temp.innerHTML = V.rec.html(ent);
@@ -6520,6 +6600,7 @@ var KON_ACT = {
     var edit=sheet?.konEdit, group=edit?.swaps[+t.dataset.value];
     if (!group) return;
     var a=edit.slot,b=group[0],before=KON.slots;
+    if (edit.context?.calendar && a.date<ymd()) { back(); return; }
     var from=edit.context.rows.filter(s=>s.date===a.date&&s.meal===a.meal&&!konDone(s));
     if (!from.length || !from.concat(group).every(s=>before.includes(s)&&!konDone(s)&&s.batch===b.batch)) return;
     if (group.length===1) {
@@ -6577,9 +6658,14 @@ var KON_ACT = {
     if (!owner) return;
     var before=owner[key], after=before.filter(s=>!konConflicts(slot,[s]));
     var current=before.find(s=>konConflicts(slot,[s]));
+    if (edit.context?.calendar && !konCanChange(current)) { back(); return; }
     if (edit.today && (!current || konDone(current))) return;
     after.push({...current,...slot,dev:+!!BYID[edit.next].d,id:edit.next,people:edit.people,done:undefined});
-    if (edit.today) {
+    if (edit.context?.beforeShopping) {
+      // 買う量の基準も新しい料理にする。翌日の購入推定に変更前の品を残さない。
+      delete after[after.length-1].replacement;
+      delete after[after.length-1].beforeReplacement;
+    } else if (edit.today) {
       const replacement=[];
       konMissing(BYID[edit.next],slot,edit.context,undefined,undefined,[],replacement);
       after[after.length-1].replacement=replacement;
@@ -6592,13 +6678,20 @@ var KON_ACT = {
         KON.previous=rows.map(s=>s.id);
       }
     }
+    const previous=KON.previous, left=KON.left;
     owner[key]=after;refreshStock();
+    try { LG.add('a', 'konApplied:' + lgSlot(slot) + '>' + edit.next + '@' + topEl().name + '+sheet'); } catch (e) {}
     keepNow();
     konNav=()=>{ paintHome(); var e=topEl(); if (e && e.name==='konEdit') konPaint(e); };   // 変えた料理が、トップと表にすぐ出るように
     back();
     konOfferUndo('料理を変更しました',()=>{
       if (owner[key]!==after || (!edit.today && owner!==KON.draft)) return;
-      owner[key]=before;refreshStock(); keepNow(); paintHome();
+      owner[key]=before;refreshStock();
+      if (edit.context?.calendar && current.batch===KON.latest) {
+        if (previous===undefined) delete KON.previous; else KON.previous=previous;
+        if (left!==undefined) KON.left=left;
+      }
+      keepNow(); paintHome();
       if (topEl() && topEl().name==='konEdit') konPaint(topEl());
     });
   },
@@ -6941,6 +7034,7 @@ V.rec = {
     var nt = (r.nt || []).map(function (t) { var m = AUR.exec(t); if (m && !au) { au = '【公式サイトより】' + m[1] + '〜' + m[2] + '人分まで 自動で できます'; return ''; } return '<p>' + esc(t) + '</p>'; }).join('');
     var badges=konBadges(r,KON.prefs?.exclude ?? KON.batches[ent.p.kon?.batch]?.exclude);
     return head('作りかた').replace('</h1>', '</h1><button class="fv big' + (S.fav.indexOf(r.i) >= 0 ? ' on' : '') + '" data-act="fav" data-id="' + r.i + '" aria-label="お気に入り">' + IC.heart + '</button>') + '<div class="body rc"><div class="hd2"><img alt="" width="104" height="80" src="' + PHOTO + r.i + '.jpg" onerror="this.style.visibility=\'hidden\'"><div>' + dvTag(r) + '<div class="nm">' + konName(r) + '</div><div class="tm"><span class="r02-time">' + (planned && r.t ? konTimeText(r) : esc(r.tt)) + '</span>' + (waitLabel ? (planned && r.t ? '<template>' : '') + '<span class="wtm">＋待つ時間 ' + esc(waitLabel) + '</span>' + (planned && r.t ? '</template>' : '') : '') + ((r.f & 2) ? '<span>予約できる（15時間まで）</span>' : '') + (r.fp ? '<span>フライパンも使う</span>' : '') + '</div>' + badges + '</div></div>' + num +
+      (ent.p.calendar&&planned&&planned.date>=ymd()&&batch?konButton('konCalendarSlot','この料理を変える',konSlotAttrs(planned)+(konDone(planned)?' hidden':''),'go soft tap'):'')+
       (ing || st ? '<div class="rec-jumps">' + (ing ? recJump('材料', 'materials') : '') + (st ? recJump('作りかた', 'steps') : '') + '</div>' : '') +
       (ing ? '<div class="kon-quantity"><h4 tabindex="-1">材料 <small>' + quantityTitle + '</small></h4>' + switchAmount + '</div>' + (au ? '<p class="aur">' + au + '</p>' : '') + '<ul class="ing">' + ing + '</ul>' + '<a class="hvl" data-act="pickr"><u>' + (sel ? '家にあるものを なおす' : '家にあるものを えらぶと、買うものに 印が つくよ') + '</u></a>' : '') +
       (nt ? '<div class="nts">' + nt + '</div>' : '') +
@@ -7197,7 +7291,7 @@ var ACT = {
     t.textContent = 'いれかえ中…'; t.disabled = true;
     fetch('index.html?fresh=' + encodeURIComponent(UPD), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.text(); }).then(function (txt) {
       if (txt.indexOf("var APPH = '" + UPD + "'") < 0) throw new Error('old');
-      return (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('hc-shell-') === 0; }).map(function (k) { return caches.open(k).then(function (c) { return c.put('index.html', new Response(txt, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); }); })); }) : Promise.resolve()).then(function () { location.reload(); });
+      return (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf('hc-shell-') === 0; }).map(function (k) { return caches.open(k).then(function (c) { return c.put('index.html', new Response(txt, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })); }); })); }) : Promise.resolve()).then(function () { try { localStorage.setItem('hc.news', String(Date.now())); } catch (e) {} location.reload(); });
     }).catch(function (e) { t.disabled = false; t.textContent = 'いま 新しくする'; toast(e && e.message === 'old' ? 'まだ 準備中みたい。少しあとで もう一度' : '電波のある所で もう一度 押してね'); });
   },
   updlater: function () { UPDL = Date.now(); var w = document.querySelector('.upd'); if (w) w.remove(); },
@@ -7242,6 +7336,8 @@ var ACT = {
   made: function (t) {
     var id=t.getAttribute('data-id'), on=toggleMade(id), w=t.closest('.mkw'), ref=topEl().p.kon;
     if (on && ref) konMarked(id,ref);
+    var change=topEl().el.querySelector('[data-act=konCalendarSlot]');
+    if (change && ref) change.hidden=!konCanChange(ref);
     if (w) w.innerHTML=mkwHtml(id,ref); else t.outerHTML=madeBtn(id);
     if (on && BYID[id]) openSheet(celebHtml(id).replace('<div class="cdy">',()=>konNext(ref)+'<div class="cdy">'));
     else toast('取り消しました');
@@ -7286,7 +7382,7 @@ app.addEventListener('click', function (e) {
   var ac = t.getAttribute('data-act'), f = ACT[ac];
   if (ac==='vwhere'||ac==='vitem'||ac==='vmore'||ac==='vnotify') return f(t,e);
   voTrace(ac,t.dataset);
-  if (Object.prototype.hasOwnProperty.call(KON_ACT, ac)) { KON_ACT[ac](t, e); return; }
+  if (Object.prototype.hasOwnProperty.call(KON_ACT, ac)) { lgKon(ac, t); KON_ACT[ac](t, e); return; }
   LG.add('a', ac + (t.getAttribute('data-id') ? ':' + t.getAttribute('data-id') : t.getAttribute('data-t') ? ':' + t.getAttribute('data-t') : t.getAttribute('data-g') ? ':' + t.getAttribute('data-g') : t.getAttribute('data-k') ? ':' + t.getAttribute('data-k') : '') + '@' + (topEl() ? topEl().name : '') + (sheet ? '+sheet' : '')); if (f) f(t, e);
 });
 /* ---------- 一覧：よこスワイプで「家にあるものだけ／買い足せば」を切りかえる ---------- */
@@ -7653,7 +7749,7 @@ function start() {
 function bg() {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   kvGet('phv').then(function (v) { if (!PHV) PHV = v || ''; }).catch(function () {});
-  LG.add('o', LG.mode()); setTimeout(function () { LG.flush(); }, 6000); kWxGet();
+  LG.add('o', LG.mode()); setTimeout(function () { LG.flush(); }, 6000); kWxGet(); setTimeout(updNews, 800);
   if (voOn()) setTimeout(function () { voFlush().then(function () { if (sheet && VO) voPaint(); }); }, 5000);   // 前に送れなかった「つたえる」を送り直す
   fetch('data.ver', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); }).then(function (v) {
     if (!v) return;
