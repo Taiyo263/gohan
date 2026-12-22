@@ -1278,8 +1278,8 @@ function keep() { if (!keepT) keepT = setTimeout(keepNow, 400); }
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && keepT) keepNow(); });
 window.addEventListener('pagehide', function () { if (keepT) keepNow(); });
 var D = null, R = [], BYID = {}, KEYS = [], KINFO = {}, PH = [], SALE = {}, SALEON = false;
-var APPV = '1221-2042', PHV = '';
-var APPH = 'c1d343e18bbf', UPD = '', UPDL = 0, UPDT = 0;   // 本体の版（pack.js が index.html の中身から入れる）／公開先にある新しい版／「あとで」を押した時刻／最後に版を見た時刻   // アプリの版（公開の日時）と 端末の写真の版
+var APPV = '1222-1556', PHV = '';
+var APPH = '475fd955d380', UPD = '', UPDL = 0, UPDT = 0;   // 本体の版（pack.js が index.html の中身から入れる）／公開先にある新しい版／「あとで」を押した時刻／最後に版を見た時刻   // アプリの版（公開の日時）と 端末の写真の版
 var PHOTO = 'https://healsio.s3.ap-northeast-1.amazonaws.com/recipe-photo/jp/recipe/photo/';
 var PAGE = 'https://cocoroplus.jp.sharp/kitchen/recipe/hotcook/KN-HW16G/', PAGE_HS = 'https://cocoroplus.jp.sharp/kitchen/recipe/healsio/AX-RS1C/', HASHS = false;
 function pageOf(r) { return (r && r.d ? PAGE_HS : PAGE) + (r ? r.i : ''); }
@@ -1591,9 +1591,9 @@ function closeSheetDom() {
 var toastT = 0;
 // 新しい版のお知らせ：トップ画面にいるときだけ出す。「あとで」なら3時間は出さない
 function updShow() { if (!UPD || UPD === APPH || document.querySelector('.upd') || sheet || !topEl() || topEl().name !== 'home' || Date.now() - UPDL < 3 * 3600000) return; var w = document.createElement('div'); w.className = 'upd'; w.innerHTML = '<div class="box"><b>新しい版が できたよ</b><p>アプリを 新しくしてね。<br>下のボタンを押すと すぐ 入れかわります</p><button class="go tap" data-act="updgo">いま 新しくする</button><button class="later tap" data-act="updlater">あとで</button></div>'; app.appendChild(w); }
-function updNews() { var at = 0, day = ''; try { at = +localStorage.getItem('hc.news') || 0; day = localStorage.getItem('hc.newsd') || ''; } catch (e) { return; } if (!at || Date.now() - at > 24 * 3600000 || day === ymd()) return; if (document.querySelector('.upd') || sheet || !topEl() || topEl().name !== 'home') return; try { localStorage.setItem('hc.newsd', ymd()); } catch (e) {} var w = document.createElement('div'); w.className = 'upd'; w.innerHTML = '<div class="box"><b>新しくなりました</b><p>「こんだて」のカレンダーから、<br>決めたあとの料理を<br>変えられるようになりました</p><button class="go tap" data-act="updlater">OK</button></div>'; app.appendChild(w); }
+function updNews() { var at = 0, day = ''; try { at = +localStorage.getItem('hc.news') || 0; day = localStorage.getItem('hc.newsd') || ''; } catch (e) { return; } if (!at || Date.now() - at > 24 * 3600000 || day === ymd()) return; if (document.querySelector('.upd') || sheet || !topEl() || topEl().name !== 'home') return; try { localStorage.setItem('hc.newsd', ymd()); } catch (e) {} var w = document.createElement('div'); w.className = 'upd'; w.innerHTML = '<div class="box"><b>新しくなりました</b><p>アプリを 開いたままでも、<br>新しいチラシと 料理が<br>とどくようになりました</p><button class="go tap" data-act="updlater">OK</button></div>'; app.appendChild(w); }
 function updCheck(v) { UPDT = Date.now(); if (v && v.a && APPH.indexOf('__') !== 0 && v.a !== APPH) { UPD = v.a; updShow(); } }
-document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible' || APPH.indexOf('__') === 0) return; if (Date.now() - UPDT > 30 * 60000) fetch('data.ver', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(updCheck).catch(function () {}); else updShow(); });   // 閉じずに裏に残ったアプリも、戻ってきたときに見る
+document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible' || APPH.indexOf('__') === 0) return; if (Date.now() - UPDT > 30 * 60000) fetch('data.ver', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) { updCheck(v); return dataSync(v); }).catch(function () {}); else updShow(); });   // 閉じずに裏に残ったアプリも、戻ってきたときに見る
 function toast(m) {
   var body = sheet ? sheet.querySelector('.kon-sheet') : topEl()?.el.querySelector('.kon-body');
   var t = app.querySelector('.toast') || document.createElement('div');
@@ -7806,15 +7806,21 @@ function bg() {
   fetch('data.ver', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.json(); }).then(function (v) {
     if (!v) return;
     updCheck(v);
+    return dataSync(v);
+  }).catch(function (e) { if (e && e.message === 'key' && stack.length === 1 && !sheet) go('lock', { again: 1 }, true); });
+}
+// 公開先の中身（v＝data.ver）が端末のものと違えば受け取る。画面には、最初の画面にいるときだけすぐ出し、ほかの画面では最初の画面に戻ったときに出す
+var DSH = '';   // 受け取り済み・受け取り中の中身の印
+function dataSync(v) {
+    if (!v || !D) return Promise.resolve();
     var p = Promise.resolve();
-    if (v.h !== D.h) p = kvGet('key').then(function (key) { return fetch('data.bin', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (b) { return openData(b, key).catch(function () { throw new Error('key'); }); }); }).then(function (txt) {
+    if (v.h && v.h !== D.h && v.h !== DSH) DSH = v.h, p = kvGet('key').then(function (key) { return fetch('data.bin', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).then(function (b) { return openData(b, key).catch(function () { throw new Error('key'); }); }); }).then(function (txt) {
       var nd = JSON.parse(txt), old = BYID, ids = nd.r.filter(function (r) { return !old[r.i]; }).map(function (r) { return r.i; });
       var hsNew = nd.r.filter(function (r) { return !old[r.i] && r.d; }).length;
       if (ids.length && (ids.length < nd.r.length / 2 || hsNew >= 20)) { S.news = { date: nd.built, got: ymd(), ids: ids }; keep(); }
       return kvSet('data', txt).then(function () { PEND = txt; if (stack.length === 1 && !sheet && !cropEl) V.home.resume(stack[0]); });
-    });
+    }).catch(function (e) { DSH = ''; throw e; });
     return p.then(function () { return syncPhotos(v.ph); });
-  }).catch(function (e) { if (e && e.message === 'key' && stack.length === 1 && !sheet) go('lock', { again: 1 }, true); });
 }
 idb().then(function () { return Promise.all([phAll().catch(function () { return []; }), kvGet('data')]); }).then(function (a) {
   PH = (a[0] || []).sort(function (x, y) { return x.at - y.at || (x.id < y.id ? -1 : 1); });
